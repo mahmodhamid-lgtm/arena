@@ -85,7 +85,7 @@ function render(){
 }
 function ctrl(K,s){return `<div class="card"><h3>Ændr ${K.n}s app</h3>${MSG?`<div class="msg">${esc(MSG)}</div>`:''}
 <p class="muted" style="margin-top:8px">Niveau i matematik</p><div class="row">${K.levels.map(n=>`<button class="btn alt ${s.mlvl===n?'sel':''}" data-a="mlvl" data-v="${n}">${['Let','Mellem','Svær'][n-1]}</button>`).join('')}</div>
-<p class="muted" style="margin-top:14px">Præmier. Én pr. linje: mønter, mellemrum, præmie. Cirka 100 mønter er en god dag.</p><textarea id="rwt" rows="7">${esc((s.rw||[]).map(r=>r[0]+' '+r[1]).join('\n'))}</textarea><button class="btn alt" data-a="rw">Gem præmierne</button>
+<p class="muted" style="margin-top:14px">Præmier. Én pr. linje: mønter, mellemrum, præmie. Skriv (koster penge) bag ting, der koster penge. Cirka 100 mønter er en god dag. Barnets butik åbner kun om fredagen.</p><textarea id="rwt" rows="7">${esc((s.rw||[]).map(r=>r[0]+' '+r[1]).join('\n'))}</textarea><button class="btn alt" data-a="rw">Gem præmierne</button>
 <p class="muted" style="margin-top:14px">Giv ekstra mønter (skriv minus for at trække fra)</p><input id="bn" inputmode="numeric" placeholder="For eksempel 50"><input id="bw" placeholder="Hvorfor? For eksempel: flot hjælp derhjemme"><button class="btn alt" data-a="bonus">Giv mønter</button>
 <p class="muted" style="margin-top:14px">Send en besked til ${K.n}</p><textarea id="ms" rows="2" placeholder="For eksempel: Godt gået i dag!"></textarea><button class="btn" data-a="msg">Send besked</button></div>
 <p class="muted" style="text-align:center">Opdateres af sig selv.</p>`}
