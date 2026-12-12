@@ -167,6 +167,8 @@ const lq=()=>{const f=+S.total&&+S.page?S.page/S.total:null;return f==null?LQ:f<
 const KEY='amiras-arena-v1';
 let S={prize:'',pcost:0,won:[],pin:'',name:'Amira',xp:0,coins:0,streak:0,sday:'',days:{},stats:{},hard:[],ho:[],hand:null,round:null,mlvl:1,ara:0,ava:0,own:[0],wr:[],read:null,book:'',page:'',total:'',books:[]};
 try{const j=JSON.parse(localStorage.getItem(KEY));if(j)S=Object.assign(S,j)}catch(e){}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+addEventListener('pagehide',()=>save());document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 let SAVEOK=true;try{localStorage.setItem('arena-test','1');SAVEOK=localStorage.getItem('arena-test')==='1'}catch(e){SAVEOK=false}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const dkey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
