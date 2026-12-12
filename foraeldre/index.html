@@ -80,12 +80,12 @@ function render(){
   h+=`<div class="card"><h3>Ord ${K.han} skal øve</h3><p>${(s.hard||[]).length?s.hard.map(esc).join(', '):'<span class="muted">Ingen endnu.</span>'}</p></div>`;
   h+=`<div class="card"><h3>Læsning</h3><p>${s.chap<s.chapN?'Historien: kapitel '+s.chap+' af '+s.chapN+' er læst. Næste: '+esc(s.chapT):'Hele historien er læst.'}</p>${s.book?`<p class="muted" style="margin-top:6px">Bog: ${esc(s.book)}${s.page?' (side '+esc(s.page)+(s.total?' af '+esc(s.total):'')+')':''}</p>`:''}</div>`;
   h+=`<div class="card"><h3>Det ${K.han} har skrevet</h3>${(s.wr||[]).length?s.wr.slice().reverse().map(w=>`<div class="wr"><small>${esc(w.d)} · ${esc(w.p)}</small>${esc(w.t)}</div>`).join(''):'<p class="muted">Ingen tekster endnu.</p>'}</div>`;
-  h+=`<div class="card"><h3>Præmie</h3>${s.prize?`<p>${esc(s.prize)}: ${s.coins||0} af ${s.pcost} mønter</p><div class="bar"><i style="width:${Math.min(100,Math.round((s.coins||0)/(s.pcost||1)*100))}%"></i></div>`:'<p class="muted">Ingen præmie sat.</p>'}</div>`;
+  h+=`<div class="card"><h3>Præmier (${s.coins||0} mønter nu)</h3>${(s.rw||[]).map(r=>`<p style="margin-top:6px">${esc(r[1])}: ${r[0]} mønter</p><div class="bar"><i style="width:${Math.min(100,Math.round((s.coins||0)/r[0]*100))}%"></i></div>`).join('')||'<p class="muted">Ingen præmier endnu.</p>'}${(s.won||[]).length?`<p class="muted" style="margin-top:8px">Hentet: ${s.won.map(w=>esc(w.t)+' ('+esc(w.d)+')').join(', ')}</p>`:''}</div>`;
   app.innerHTML=h+ctrl(K,s);bind();
 }
 function ctrl(K,s){return `<div class="card"><h3>Ændr ${K.n}s app</h3>${MSG?`<div class="msg">${esc(MSG)}</div>`:''}
 <p class="muted" style="margin-top:8px">Niveau i matematik</p><div class="row">${K.levels.map(n=>`<button class="btn alt ${s.mlvl===n?'sel':''}" data-a="mlvl" data-v="${n}">${['Let','Mellem','Svær'][n-1]}</button>`).join('')}</div>
-<p class="muted" style="margin-top:14px">Præmie at spare op til</p><input id="pz" placeholder="For eksempel: tur i biografen" value="${esc(s.prize||'')}"><input id="pc" inputmode="numeric" placeholder="Pris i mønter, for eksempel 9000" value="${s.pcost||''}"><button class="btn alt" data-a="prize">Gem præmien</button>
+<p class="muted" style="margin-top:14px">Præmier. Én pr. linje: mønter, mellemrum, præmie. Cirka 100 mønter er en god dag.</p><textarea id="rwt" rows="7">${esc((s.rw||[]).map(r=>r[0]+' '+r[1]).join('\n'))}</textarea><button class="btn alt" data-a="rw">Gem præmierne</button>
 <p class="muted" style="margin-top:14px">Giv ekstra mønter (skriv minus for at trække fra)</p><input id="bn" inputmode="numeric" placeholder="For eksempel 50"><input id="bw" placeholder="Hvorfor? For eksempel: flot hjælp derhjemme"><button class="btn alt" data-a="bonus">Giv mønter</button>
 <p class="muted" style="margin-top:14px">Send en besked til ${K.n}</p><textarea id="ms" rows="2" placeholder="For eksempel: Godt gået i dag!"></textarea><button class="btn" data-a="msg">Send besked</button></div>
 <p class="muted" style="text-align:center">Opdateres af sig selv.</p>`}
@@ -94,7 +94,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   if(a==='pin'){if(val('pin').trim()==='0984'){UN=true;localStorage.setItem('far-ok','1');go()}else document.getElementById('pm').textContent='Forkert kode.'}
   else if(a==='kid'){kid=v;localStorage.setItem('far-kid',v);MSG='';go()}
   else if(a==='mlvl')cfg({mlvl:+v,mlvlId:Date.now()},'Niveauet er sendt.')
-  else if(a==='prize')cfg({prize:val('pz').trim(),pcost:Math.max(0,parseInt(val('pc'))||0),prizeId:Date.now()},'Præmien er sendt.')
+  else if(a==='rw'){const L=val('rwt').split('\n').map(l=>{const m=l.trim().match(/^(\d+)\s+(.+)$/);return m?[+m[1],m[2].trim()]:null}).filter(Boolean);if(!L.length){MSG='Skriv mindst én linje, for eksempel: 1000 Chokolade';return render()}cfg({rw:L,rwId:Date.now()},'Præmierne er sendt.')}
   else if(a==='bonus'){const n=parseInt(val('bn'));if(!n){MSG='Skriv et tal.';return render()}cfg({bonus:{id:Date.now(),n,why:val('bw').trim()}},(n>0?n+' mønter er sendt.':'Der bliver trukket '+(-n)+' mønter.'))}
   else if(a==='msg'){const t=val('ms').trim();if(!t){MSG='Skriv en besked først.';return render()}cfg({msg:{id:Date.now(),t}},'Beskeden er sendt.')}
 });
