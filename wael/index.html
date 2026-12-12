@@ -312,6 +312,7 @@ function drawHome(){
 }
 let GSHOW=0;
 function drawTrain(){
+  {const p=plan(),dn=today().done,m=p.filter(x=>!dn[x.id]).length;if(m){app.innerHTML=head()+`<div class="card" style="text-align:center"><h3>Ekstra er låst</h3><p style="margin:8px 0">Ekstra åbner, når du har klaret alle dagens missioner.</p><p class="muted">Du mangler ${m} ${m===1?'mission':'missioner'}.</p><button class="btn" data-a="tab" data-v="home" style="margin-top:12px">Til missionerne</button></div>`;return}}
   const n=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5),g=GAADE[n%GAADE.length],d=today(),ch=typeof d.ch==='object'&&d.ch?d.ch:{m:d.ch?1:0};
   const q=[['mix','Mega-quiz','Blandet historie, natur og geografi'],['his','Historie','Quiz'],['nat','Natur/teknologi','Quiz'],['geo','Geografi','Danmark og verden'],['eng','Engelsk','Ord og betydning'],['spr','Verdens sprog','Spansk, tysk, fransk og italiensk']].concat([6,0].includes(new Date().getDay())?[['ara','Arabisk','Bogstaver for begyndere']]:[]);
   const t=[['mat','Matematik','Blandede opgaver'],['stav','Stavning','Skriv og vælg'],['laes','Læs og forstå','Kort tekst med spørgsmål'],['ord','Ordforråd','Hvad betyder ordet?'],['sprog','Sætninger','Vælg og byg'],['flot','Flot sprog','Bindeord og tegn']];
