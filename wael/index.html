@@ -381,6 +381,24 @@ function cloudRestore(){fetch(DB+'/b.json').then(r=>r.json()).then(b=>{if(b&&typ
 setInterval(()=>{if(!document.hidden){cloudCfg();cloudPush()}},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){CFGT=0;cloudCfg()}});
 
+
+/* ---------- GODBID EFTER HVER MISSION ---------- */
+const JOKE=['Hvorfor tager skuespilleren altid en stige med på arbejde? Han vil gerne op på scenen.','Hvad sagde den store skorsten til den lille skorsten? Du er for lille til at ryge!','Hvorfor lagde manden uret i banken? Han ville spare på tiden.','Hvad har man i en tom lomme? Et hul.','Hvorfor tog drengen en blyant med i seng? Han ville tegne sine drømme.','Hvorfor tog skelettet ikke med til festen? Det havde ingen at gå med.','Hvad siger den ene væg til den anden? Vi ses ved hjørnet!','Hvad er gult og kan ikke svømme? En gravko.','Hvorfor sidder matematikbogen og græder? Den har så mange problemer.','Hvorfor har fisk ingen telefon? De er bange for at blive fanget på krogen.','Hvorfor gik tomaten rød i hovedet? Den så salaten klæde om.','Hvad siger en snemand til en anden snemand? Lugter du gulerod?','Hvad kalder man en dinosaur, der sover? En dino-snorer.','Hvad er det sidste, man tager på, før man går i seng? Fødderne på gulvet.','Hvad siger blyanten til viskelæderet? Du retter altid mine fejl!','Hvad sagde nul til otte? Flot bælte!','Hvordan får man en elefant ind i et køleskab? Man åbner døren, sætter den ind og lukker døren.','Hvad kalder man en bjørn uden tænder? En gummibjørn.','Hvorfor var computeren kold? Den havde glemt at lukke Windows.','Hvad sagde havet til stranden? Ingenting. Det vinkede bare.','Hvad er det, der går og går, men aldrig kommer frem? Et ur.','Hvorfor var robotten så rolig? Den havde nerver af stål.'];
+const MOVE=['Lav 15 sprællemænd.','Hop på ét ben 10 gange. Skift ben og gør det igen.','Stræk armene helt op mod loftet og tæl langsomt til 10.','Lav 8 squats. Sæt dig ned, som om du sidder på en stol, og rejs dig igen.','Løb på stedet i 20 sekunder. Så hurtigt du kan!','Drik et stort glas vand.','Stå på ét ben med lukkede øjne. Kan du stå i 10 sekunder?','Lav 5 armbøjninger. Du må gerne have knæene i gulvet.','Gå hen til vinduet og find 3 ting, du ikke har set før.','Rul skuldrene 10 gange frem og 10 gange tilbage.'];
+let GB=null,GT=null;
+function gbNext(){S.gbn=(S.gbn||0)+1;const kinds=['joke','game','vid','move','gaade'];const k=kinds[S.gbn%kinds.length];S.gbi=S.gbi||{};const i=S.gbi[k]=(S.gbi[k]||0)+1;save();return {k,i,open:false,ans:false}}
+function gbHtml(){if(!GB)return '';const g=GB;
+  if(!g.open)return `<div class="card" style="width:100%;text-align:center;background:#fff7d6"><h3>Du har fået en godbid!</h3><p class="muted" style="margin:6px 0 12px">Den får du, fordi du har klaret missionen.</p><button class="btn" data-a="gbopen">Åbn godbidden</button></div>`;
+  let t='',x='';
+  if(g.k==='joke'){t='Dagens vittighed';const j=JOKE[g.i%JOKE.length].split('? ');x=`<p style="font-size:19px">${esc(j[0])}?</p>`+(g.ans?`<p style="font-size:19px;margin-top:10px"><b>${esc(j.slice(1).join('? '))}</b></p>`:`<button class="btn alt" data-a="gbans" style="margin-top:10px">Se svaret</button>`)}
+  else if(g.k==='gaade'){t='Gåde';const q0=GAADE[(g.i*7)%GAADE.length],q=Array.isArray(q0)?q0:String(q0).split('|');x=`<p style="font-size:19px">${esc(q[0])}</p>`+(g.ans?`<p style="font-size:19px;margin-top:10px"><b>${esc(q[1])}</b></p>`:`<button class="btn alt" data-a="gbans" style="margin-top:10px">Se svaret</button>`)}
+  else if(g.k==='vid'){t='Vidste du?';x=`<p style="font-size:19px">${esc(VID[(g.i*5+3)%VID.length])}</p>`}
+  else if(g.k==='move'){t='Bevægelsespause';x=`<p style="font-size:19px">${esc(MOVE[g.i%MOVE.length])}</p><p class="muted" style="margin-top:6px">Godt for hjernen, før du går videre.</p>`}
+  else if(g.k==='game'){t='Fang stjernen';x=g.play?`<p><b id="gsc">0</b> stjerner · <span id="gtm">15</span> sek.</p><div id="garea" style="position:relative;height:260px;border-radius:14px;background:#0f172a;margin-top:8px;overflow:hidden;touch-action:manipulation"><button id="gstar" data-a="gstar" style="position:absolute;width:56px;height:56px;border:0;background:none;font-size:44px;line-height:56px;left:40%;top:40%;color:#ffd60a;padding:0">★</button></div>`:g.done!=null?`<p style="font-size:19px">Du fangede <b>${g.done}</b> stjerner!</p><p class="muted">Din rekord: ${S.best||0}</p>`:`<p>Tryk på stjernen så mange gange, du kan, på 15 sekunder.</p><p class="muted">Din rekord: ${S.best||0}</p><button class="btn alt" data-a="gplay" style="margin-top:10px">Start spillet</button>`}
+  return `<div class="card" style="width:100%;text-align:center;background:#fff7d6"><h3>${t}</h3><div style="margin-top:8px">${x}</div></div>`}
+function gStart(){GB.play=true;GB.sc=0;GB.t=15;render();clearInterval(GT);GT=setInterval(()=>{GB.t--;const e=document.getElementById('gtm');if(e)e.textContent=GB.t;if(GB.t<=0){clearInterval(GT);GB.play=false;GB.done=GB.sc;if(GB.sc>(S.best||0)){S.best=GB.sc;save()}render()}},1000)}
+function gHit(){if(!GB||!GB.play)return;GB.sc++;const s=document.getElementById('gstar'),a=document.getElementById('garea');document.getElementById('gsc').textContent=GB.sc;if(s&&a){s.style.left=Math.floor(Math.random()*(a.clientWidth-56))+'px';s.style.top=Math.floor(Math.random()*(a.clientHeight-56))+'px'}}
+
 /* ---------- RUNDE ---------- */
 function start(id,qs,title,opt){R=Object.assign({id,title,queue:qs,total:qs.filter(q=>q.t!=='info').length,done:0,right:0,combo:0,cur:null,fb:null},opt||{});if(R.boss)R.hearts=3;nextQ()}
 const paused=id=>{const r=(S.rounds||{})[id];return r&&r.day===dkey()?r:null};
@@ -460,7 +478,7 @@ function finish(id,stars,xp,title,msg){
   if(!/^p-/.test(id))d.done[id]=Math.max(d.done[id]||0,stars);
   const coins=first&&!/^p-/.test(id)?stars*5:0;S.xp+=xp;S.coins+=coins;
   if(Object.keys(d.done).length>=5&&S.sday!==dkey()){S.streak=streakNow()+1;S.sday=dkey()}
-  save();RES={stars,xp,coins,title,msg,up:level()>l0?level():0};R=null;V.scr='res';render();
+  save();RES={stars,xp,coins,title,msg,up:level()>l0?level():0};GB=(first&&!/^p-/.test(id)&&stars>0)?gbNext():null;clearInterval(GT);R=null;V.scr='res';render();
 }
 function endRound(win){if(S.rounds)delete S.rounds[R.id];
   if(R.id==='laes'&&win){S.sum={day:dkey(),ch:S.chap,right:R.right,total:R.total,t:''};R=null;V.scr='sum';save();return render()}
@@ -471,7 +489,7 @@ function endRound(win){if(S.rounds)delete S.rounds[R.id];
   finish(R.id,stars,xp,R.title,R.right+' af '+R.total+' rigtige i første forsøg');
 }
 function drawRes(){
-  const r=RES;app.innerHTML=`<div class="center"><div class="qlab">${esc(r.title)}</div><h1 style="font-size:34px">${r.fail?'Øv!':r.stars===3?'Perfekt!':r.stars===2?'Godt klaret!':'Klaret!'}</h1><div class="stars">${'★'.repeat(r.stars)}<s>${'★'.repeat(3-r.stars)}</s></div><p>${esc(r.msg)}</p><div class="chips"><span class="chip"><b>+${r.xp}</b>XP</span><span class="chip"><b>+${r.coins}</b>mønter</span></div>${r.up?`<div class="fb ok"><b>Level op!</b>Du er nu level ${r.up} · ${rank(r.up)}</div>`:''}<button class="btn" data-a="home">Videre</button></div>`;
+  const r=RES;app.innerHTML=`<div class="center"><div class="qlab">${esc(r.title)}</div><h1 style="font-size:34px">${r.fail?'Øv!':r.stars===3?'Perfekt!':r.stars===2?'Godt klaret!':'Klaret!'}</h1><div class="stars">${'★'.repeat(r.stars)}<s>${'★'.repeat(3-r.stars)}</s></div><p>${esc(r.msg)}</p><div class="chips"><span class="chip"><b>+${r.xp}</b>XP</span><span class="chip"><b>+${r.coins}</b>mønter</span></div>${r.up?`<div class="fb ok"><b>Level op!</b>Du er nu level ${r.up} · ${rank(r.up)}</div>`:''}${gbHtml()}<button class="btn" data-a="home" ${GB&&GB.play?'disabled':''}>Videre</button></div>`;
 }
 
 /* ---------- LÆS OG SKRIV ---------- */
@@ -576,7 +594,11 @@ document.addEventListener('click',e=>{
   else if(a==='win'){if(S.prize&&S.coins>=S.pcost){S.coins-=S.pcost;S.won.push({t:S.prize,d:dkey()});S.prize='';S.pcost=0;save();beep(true);render()}}
   else if(a==='mlvl'){S.mlvl=+v;save();render()}
   else if(a==='reset'){if(RESET){try{localStorage.removeItem(KEY)}catch(x){}location.reload()}else{RESET=1;render()}}
-  else if(a==='quit'||a==='home'){R=null;V.scr=null;render()}
+  else if(a==='gbopen'){GB.open=true;render()}
+  else if(a==='gbans'){GB.ans=true;render()}
+  else if(a==='gplay'){gStart()}
+  else if(a==='gstar'){gHit()}
+  else if(a==='quit'||a==='home'){if(a==='home'){clearInterval(GT);GB=null}R=null;V.scr=null;render()}
   else if(a==='ans')check(R.cur.opts[+v]);
   else if(a==='chk')check();
   else if(a==='next'){if(R.lock>Date.now())return;nextQ()}
