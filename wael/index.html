@@ -169,12 +169,12 @@ const lq=()=>{const f=+S.total&&+S.page?S.page/S.total:null;return f==null?LQ:f<
 /* ---------- STATE ---------- */
 const KEY='waels-arena-v1';
 let S={prize:'',pcost:0,won:[],pin:'',name:'Wael',xp:0,coins:0,streak:0,sday:'',days:{},stats:{},hard:[],ho:[],hand:null,round:null,mlvl:2,ara:0,ava:0,own:[0],wr:[],read:null,book:'',page:'',total:'',books:[]};
-try{const j=JSON.parse(localStorage.getItem(KEY));if(j)S=Object.assign(S,j)}catch(e){}
+let FRESH=true;try{const j=JSON.parse(localStorage.getItem(KEY));if(j){S=Object.assign(S,j);FRESH=false}}catch(e){}
 S.chap=S.chap||0;
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 addEventListener('pagehide',()=>save());document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 let SAVEOK=true;try{localStorage.setItem('arena-test','1');SAVEOK=localStorage.getItem('arena-test')==='1'}catch(e){SAVEOK=false}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{cloudPush()}catch(e){}}
 const dkey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>S.days[dkey()]||(S.days[dkey()]={done:{}});
 const need=n=>75*n*(n-1);
@@ -307,7 +307,7 @@ function render(){
 function drawHome(){
   const p=plan(),dn=today().done,cnt=p.filter(m=>dn[m.id]).length,left=p.filter(m=>!dn[m.id]).reduce((s,m)=>s+m.min,0),now=new Date();
   const others=p.filter(m=>m.id!=='boss'&&dn[m.id]).length,lockN=Math.min(5,p.length-1);
-  app.innerHTML=head()+`<div class="hero"><div class="day">${DAGE[now.getDay()]}</div><div class="cnt">${cnt}/${p.length}</div><h1>${cnt===p.length?'Dagen er klaret':'Hej '+esc(S.name)}</h1><p>${cnt===p.length?'Stærkt gået. Kom igen i morgen.':'Cirka '+left+' minutter tilbage i dag.'}</p><div class="segs">${p.map(m=>`<i class="${dn[m.id]?'on':''}"></i>`).join('')}</div></div>${S.xp===0?'<div class="card"><h3>Sådan gør du</h3><ol class="steps"><li>Tryk Start på en mission.</li><li>Lav opgaverne. Du får point for rigtige svar.</li><li>Lav alle missioner hver dag.</li></ol></div>':''}<div class="sec">Dagens missioner</div><div class="list">`+
+  app.innerHTML=head()+(S.msg?`<div class="fb ok" data-a="msgok" style="cursor:pointer"><b>Besked fra far</b>${esc(S.msg.t)}<br><small>Tryk for at lukke</small></div>`:'')+`<div class="hero"><div class="day">${DAGE[now.getDay()]}</div><div class="cnt">${cnt}/${p.length}</div><h1>${cnt===p.length?'Dagen er klaret':'Hej '+esc(S.name)}</h1><p>${cnt===p.length?'Stærkt gået. Kom igen i morgen.':'Cirka '+left+' minutter tilbage i dag.'}</p><div class="segs">${p.map(m=>`<i class="${dn[m.id]?'on':''}"></i>`).join('')}</div></div>${S.xp===0?'<div class="card"><h3>Sådan gør du</h3><ol class="steps"><li>Tryk Start på en mission.</li><li>Lav opgaverne. Du får point for rigtige svar.</li><li>Lav alle missioner hver dag.</li></ol></div>':''}<div class="sec">Dagens missioner</div><div class="list">`+
   p.map((m,i)=>{const lock=m.id==='boss'&&others<lockN,st=dn[m.id];return `<button class="mis ${lock?'lock':''}" data-a="mis" data-v="${m.id}" ${lock?'disabled':''}><span class="no" style="background:${SUBJ[m.c][1]}">${i+1}</span><span class="mid"><b>${m.n}</b><small>${lock?'Klar '+lockN+' missioner først':paused(m.id)?'På pause. Du er nået til '+paused(m.id).done+' af '+paused(m.id).total:m.sub}</small></span>${st?`<span class="st">${'★'.repeat(st)}</span>`:lock?'':`<span class="go">${paused(m.id)?'Fortsæt':'Start'}</span>`}</button>`}).join('')+'</div>';
 }
 let GSHOW=0;
@@ -338,12 +338,37 @@ function drawPar(){
   <div class="card"><h3>Hvor godt går det</h3>${rows?'<table>'+rows+'</table>':'<p class="muted">Ingen svar endnu.</p>'}</div>
   <div class="card"><h3>Ord han skal øve</h3><p>${S.hard.length?S.hard.map(esc).join(', '):'<span class="muted">Ingen svære ord endnu.</span>'}</p><p class="muted" style="margin-top:6px">Ord, han staver forkert, kommer igen de næste dage.</p></div>
   <div class="card"><h3>Historien</h3><p>${(S.chap||0)<STORY.length?'Næste: '+esc(STORY[S.chap||0].t):'Hele historien er læst. Nu læser '+('w'==='w'?'han':'hun')+' i sin egen bog.'}</p><p class="muted" style="margin-top:6px">Kapitel ${Math.min(S.chap||0,STORY.length)} af ${STORY.length} er læst.</p></div>
-  <div class="card"><h3>Diktat på papir</h3><p class="muted">Læs ordene højt for ham ét ad gangen. Han skriver dem på papir uden at se dem.</p><p style="margin-top:8px;font-weight:600">${[...new Set((S.hand&&S.hand.day===dkey()?S.hand.w:[]).concat(S.hard.slice(0,8)))].map(esc).join(', ')||'Ordene kommer, når han har lavet Stav ordene eller Skriv i hånden.'}</p></div>
   <div class="card"><h3>Bøger</h3><p>${S.book?'Læser nu: '+esc(S.book)+(S.page?' (side '+esc(S.page)+(S.total?' af '+esc(S.total):'')+')':''):'<span class="muted">Ingen bog valgt endnu.</span>'}</p>${S.books.length?'<p class="muted" style="margin-top:6px">Læst færdig: '+S.books.map(b=>esc(b.t)).join(', ')+'</p>':''}</div>
   <div class="card"><h3>Det han har skrevet</h3>${S.wr.length?S.wr.slice(-15).reverse().map(w=>`<div class="wr"><small>${w.d} · ${esc(w.p)}</small>${esc(w.t)}${w.img?`<img src="${w.img}" alt="Billede fra bogen">`:''}</div>`).join(''):'<p class="muted">Ingen tekster endnu.</p>'}</div>
   <div class="card"><h3>Præmie</h3><p class="muted">Aftal en præmie, han kan spare op til. Han får cirka 100 mønter på en god dag. 1 måned er cirka 3.000 mønter. 3 måneder er cirka 9.000 mønter.</p><input class="inp" id="pz" style="font-size:18px;margin:10px 0" autocomplete="off" placeholder="For eksempel: en tur i biografen" value="${esc(S.prize)}"><input class="inp" id="pc" style="font-size:18px;margin-bottom:10px" inputmode="numeric" autocomplete="off" placeholder="Pris i mønter, for eksempel 9000" value="${S.pcost||''}"><button class="btn alt" data-a="prize">Gem præmien</button>${S.won.length?'<p class="muted" style="margin-top:10px">Hentet: '+S.won.map(w=>esc(w.t)+' ('+w.d+')').join(', ')+'</p>':''}</div>
   <div class="card"><h3>Indstillinger</h3><p class="muted">Niveau i matematik</p><div class="row" style="margin:8px 0 14px">${[1,2,3].map(n=>`<button class="btn ${S.mlvl===n?'':'alt'}" data-a="mlvl" data-v="${n}">${['Let','Mellem','Svær'][n-1]}</button>`).join('')}</div><button class="btn alt" data-a="reset">${RESET?'Tryk igen for at slette alt':'Nulstil alle point'}</button></div>`;
 }
+
+
+/* ---------- SKY: SEND TIL FORÆLDRE-APPEN ---------- */
+const DB='https://arena-boern-default-rtdb.europe-west1.firebasedatabase.app/f/1152448a7b0d647794308790/'+'wael';
+let CT=0,CB=0,CFGT=0;
+function cloudSum(){const p=plan(),dn=today().done,wk=[];
+  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);wk.push({d:dkey(d),n:Object.keys((S.days[dkey(d)]||{done:{}}).done).length})}
+  return {t:Date.now(),name:S.name,xp:S.xp,coins:S.coins,streak:S.streak,lvl:level(),mlvl:S.mlvl,prize:S.prize,pcost:S.pcost,won:S.won,
+    plan:p.map(m=>({id:m.id,n:m.n,min:m.min,ok:dn[m.id]||0})),week:wk,gu:today().gu||0,
+    stats:S.stats,hard:S.hard.slice(0,30),chap:S.chap||0,chapN:STORY.length,chapT:(S.chap||0)<STORY.length?STORY[S.chap||0].t:'',
+    book:S.book,page:S.page,total:S.total,books:S.books,
+    wr:S.wr.slice(-12).map(w=>({d:w.d,p:w.p,t:w.t})),now:R?R.title||R.id:(V.scr||'')}}
+function cloudPush(){clearTimeout(CT);CT=setTimeout(()=>{try{
+  fetch(DB+'/s.json',{method:'PUT',body:JSON.stringify(cloudSum()),keepalive:true}).catch(()=>{});
+  if(Date.now()-CB>60000){CB=Date.now();const b=Object.assign({},S,{wr:S.wr.map(w=>({d:w.d,p:w.p,t:w.t}))});fetch(DB+'/b.json',{method:'PUT',body:JSON.stringify(b)}).catch(()=>{})}
+}catch(e){}},2500)}
+function cloudCfg(){if(Date.now()-CFGT<20000)return;CFGT=Date.now();
+  fetch(DB+'/cfg.json').then(r=>r.json()).then(c=>{if(!c)return;let ch=false;S.cfgs=S.cfgs||{};
+    if(c.mlvl&&c.mlvl!==S.mlvl&&c.mlvlId&&!S.cfgs['m'+c.mlvlId]){S.mlvl=c.mlvl;S.cfgs['m'+c.mlvlId]=1;ch=true}
+    if(c.prizeId&&!S.cfgs['p'+c.prizeId]){S.prize=c.prize||'';S.pcost=c.pcost||0;S.cfgs['p'+c.prizeId]=1;ch=true}
+    if(c.bonus&&c.bonus.id&&!S.cfgs['b'+c.bonus.id]){S.coins=Math.max(0,S.coins+(c.bonus.n|0));S.cfgs['b'+c.bonus.id]=1;if(c.bonus.n>0)S.msg={t:'Du har fået '+c.bonus.n+' ekstra mønter'+(c.bonus.why?': '+c.bonus.why:'')+'!'};ch=true}
+    if(c.msg&&c.msg.id&&!S.cfgs['t'+c.msg.id]){S.msg={t:c.msg.t};S.cfgs['t'+c.msg.id]=1;ch=true}
+    if(ch){save();if(!R&&V.scr!=='story'&&V.scr!=='sum')render()}}).catch(()=>{})}
+function cloudRestore(){fetch(DB+'/b.json').then(r=>r.json()).then(b=>{if(b&&typeof b==='object'&&b.xp>S.xp){S=Object.assign(S,b);S.days=S.days||{};S.stats=S.stats||{};S.hard=S.hard||[];S.ho=S.ho||[];S.wr=S.wr||[];S.books=S.books||[];S.won=S.won||[];S.own=S.own||[0];save();render()}}).catch(()=>{})}
+setInterval(()=>{if(!document.hidden){cloudCfg();cloudPush()}},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){CFGT=0;cloudCfg()}});
 
 /* ---------- RUNDE ---------- */
 function start(id,qs,title,opt){R=Object.assign({id,title,queue:qs,total:qs.filter(q=>q.t!=='info').length,done:0,right:0,combo:0,cur:null,fb:null},opt||{});if(R.boss)R.hearts=3;nextQ()}
@@ -532,6 +557,7 @@ document.addEventListener('click',e=>{
     if(FORGOT){if(cyrb(v.toUpperCase())!==RHASH)return bad('Forkert nulstillingskode.');FORGOT=0;CHOOSE=1;return render()}
     if(CHOOSE){if(v.length<4)return bad('Koden skal være mindst 4 tegn.');S.pin=v;CHOOSE=0;save();UN=1;return render()}
     if(S.pin?v===S.pin:cyrb(v)===PHASH)UN=1;else return bad('Forkert kode.');render()}
+  else if(a==='msgok'){S.msg=null;save();render()}
   else if(a==='prize'){S.prize=document.getElementById('pz').value.trim();S.pcost=Math.max(0,parseInt(document.getElementById('pc').value)||0);save();beep(true);render()}
   else if(a==='win'){if(S.prize&&S.coins>=S.pcost){S.coins-=S.pcost;S.won.push({t:S.prize,d:dkey()});S.prize='';S.pcost=0;save();beep(true);render()}}
   else if(a==='mlvl'){S.mlvl=+v;save();render()}
@@ -558,6 +584,8 @@ document.addEventListener('click',e=>{
     keep(PROMPT,t);S.wd=null;finish('skriv',tp.length===0?3:tp.length<=2?2:1,60+(3-Math.min(3,tp.length))*15,'Skriv selv',tp.length?'Næste gang: '+tp[0]:'Flot tekst. Store bogstaver, tegn og bindeord er i orden')}
 });
 render();
+
+try{if(FRESH)cloudRestore();cloudCfg();cloudPush()}catch(e){}
 </script>
 </body>
 </html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Arena Forældre</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#14532d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Arena Forældre">
+<style>
+:root{--bg:#f4f6f3;--card:#fff;--ink:#16201a;--mut:#5d6b62;--line:#e3e8e4;--acc:#14532d;--w:#1d4ed8;--a:#c2185b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding:max(14px,env(safe-area-inset-top)) 14px 40px;max-width:560px;margin:0 auto;font-size:16px;line-height:1.4}
+h1{font-size:22px;margin:6px 0 12px}
+h3{font-size:16px;margin-bottom:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.muted{color:var(--mut);font-size:14px}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{flex:1;padding:12px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:17px;font-weight:700;color:var(--mut)}
+.tabs button.on.w{border-color:var(--w);color:#fff;background:var(--w)}
+.tabs button.on.a{border-color:var(--a);color:#fff;background:var(--a)}
+.live{display:flex;align-items:center;gap:8px;font-weight:600}
+.dot{width:11px;height:11px;border-radius:50%;background:#aab4ad}
+.dot.on{background:#16a34a;box-shadow:0 0 0 4px #16a34a33}
+.big{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.big b{display:block;font-size:22px}
+.mis{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.mis:last-child{border:0}
+.ok{color:#15803d;font-weight:700}
+.no{color:#9aa49d}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:13px}
+.week div{background:#eef2ef;border-radius:8px;padding:6px 0}
+.week div.full{background:#bbf7d0}
+.week small{display:block;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:6px 0;border-bottom:1px solid var(--line)}
+.wr{border-left:3px solid var(--line);padding:4px 0 4px 10px;margin:8px 0;white-space:pre-wrap}
+.wr small{display:block;color:var(--mut)}
+input,textarea{width:100%;font-size:17px;padding:11px;border:1px solid #cfd8d2;border-radius:10px;margin:6px 0;font-family:inherit}
+.btn{display:block;width:100%;padding:13px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-size:16px;font-weight:700;margin-top:6px}
+.btn.alt{background:#e7ede9;color:var(--ink)}
+.row{display:flex;gap:8px}
+.row .btn{flex:1}
+.btn.sel{outline:3px solid #16a34a}
+.msg{background:#dcfce7;color:#14532d;border-radius:10px;padding:10px;margin-top:8px;font-weight:600}
+.bar{height:10px;background:#e7ede9;border-radius:6px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:#16a34a}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const DB='https://arena-boern-default-rtdb.europe-west1.firebasedatabase.app/f/1152448a7b0d647794308790/';
+const KIDS={wael:{n:'Wael',c:'w',han:'han',levels:[1,2,3]},amira:{n:'Amira',c:'a',han:'hun',levels:[1,2]}};
+const SUBJ={dan:'Dansk',stav:'Stavning',ord:'Ordforråd',sprog:'Sætninger',mat:'Matematik',eng:'Engelsk',his:'Historie',nat:'Natur/teknologi',ara:'Arabisk',flot:'Flot sprog',laes:'Læseforståelse',geo:'Geografi',mix:'Mega-quiz',spr:'Verdens sprog',boss:'Boss'};
+const DAGE=['søn','man','tir','ons','tor','fre','lør'];
+let PEND=false,kid=localStorage.getItem('far-kid')||'wael',D={},ES=null,MSG='',UN=localStorage.getItem('far-ok')==='1';
+const app=document.getElementById('app');
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function ago(t){if(!t)return 'aldrig';const m=Math.round((Date.now()-t)/60000);if(m<1)return 'lige nu';if(m<60)return 'for '+m+' min siden';const h=Math.round(m/60);if(h<24)return 'for '+h+' timer siden';const d=new Date(t);return d.getDate()+'/'+(d.getMonth()+1)+' kl. '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function load(k){return fetch(DB+k+'/s.json').then(r=>r.json()).then(s=>{D[k]=s||null;render()}).catch(()=>{D[k]=D[k]||undefined;render()})}
+function listen(){try{if(ES)ES.close();ES=new EventSource(DB+kid+'/s.json');ES.addEventListener('put',()=>load(kid));ES.addEventListener('patch',()=>load(kid))}catch(e){}}
+function cfg(obj,txt){fetch(DB+kid+'/cfg.json',{method:'PATCH',body:JSON.stringify(obj)}).then(r=>{MSG=r.ok?txt+' '+KIDS[kid].n+' får det, næste gang appen er åben (inden for 1 minut).':'Det virkede ikke. Prøv igen.';render()}).catch(()=>{MSG='Ingen internet. Prøv igen.';render()})}
+function render(){
+  const ae=document.activeElement;if(UN&&ae&&/INPUT|TEXTAREA/.test(ae.tagName)&&ae.value){PEND=true;return}PEND=false;
+  if(!UN){app.innerHTML=`<h1>Arena Forældre</h1><div class="card"><h3>Skriv koden</h3><input id="pin" type="password" inputmode="numeric" autocomplete="off"><p class="muted" id="pm"></p><button class="btn" data-a="pin">Åbn</button></div>`;return}
+  const K=KIDS[kid],s=D[kid];
+  let h=`<h1>Arena Forældre</h1><div class="tabs">${Object.keys(KIDS).map(k=>`<button class="${KIDS[k].c} ${k===kid?'on':''}" data-a="kid" data-v="${k}">${KIDS[k].n}</button>`).join('')}</div>`;
+  if(s===undefined){app.innerHTML=h+'<div class="card"><p class="muted">Henter …</p></div>';return}
+  if(!s){app.innerHTML=h+`<div class="card"><h3>Ingen data endnu</h3><p class="muted">Når ${K.n} åbner sin app, kommer ${K.han}s dag her.</p></div>`+ctrl(K,{});return bind()}
+  const act=Date.now()-s.t<3*60000,plan=s.plan||[],done=plan.filter(m=>m.ok).length;
+  h+=`<div class="card"><div class="live"><span class="dot ${act?'on':''}"></span>${act?K.n+' er i appen nu':'Sidst i appen '+ago(s.t)}</div>${act&&s.now?`<p class="muted" style="margin-top:4px">Er på: ${esc(s.now)}</p>`:''}</div>`;
+  h+=`<div class="card big"><div><b>${done}/${plan.length}</b><span class="muted">i dag</span></div><div><b>${s.coins||0}</b><span class="muted">mønter</span></div><div><b>${s.streak||0}</b><span class="muted">dage i træk</span></div></div>`;
+  h+=`<div class="card"><h3>I dag</h3>${plan.map(m=>`<div class="mis"><span>${esc(m.n)}</span><span class="${m.ok?'ok':'no'}">${m.ok?'Klaret '+'★'.repeat(Math.max(0,Math.min(3,m.ok))):'Mangler'}</span></div>`).join('')}${s.gu?`<p class="muted" style="margin-top:8px">${s.gu} matematikopgaver klarede ${K.han} ikke på 3 forsøg i dag.</p>`:''}</div>`;
+  h+=`<div class="card"><h3>Sidste 7 dage</h3><div class="week">${(s.week||[]).map(w=>{const d=new Date(w.d);return `<div class="${w.n>=plan.length&&plan.length?'full':''}">${w.n}<small>${isNaN(d)?'':DAGE[d.getDay()]}</small></div>`}).join('')}</div></div>`;
+  const st=s.stats||{},rows=Object.keys(st).map(k=>{const x=st[k],t=(x.r||0)+(x.w||0),p=t?Math.round((x.r||0)/t*100):0;return `<tr><td>${SUBJ[k]||k}</td><td>${t} svar</td><td>${p} % rigtige</td></tr>`}).join('');
+  h+=`<div class="card"><h3>Hvor godt går det</h3>${rows?'<table>'+rows+'</table>':'<p class="muted">Ingen svar endnu.</p>'}</div>`;
+  h+=`<div class="card"><h3>Ord ${K.han} skal øve</h3><p>${(s.hard||[]).length?s.hard.map(esc).join(', '):'<span class="muted">Ingen endnu.</span>'}</p></div>`;
+  h+=`<div class="card"><h3>Læsning</h3><p>${s.chap<s.chapN?'Historien: kapitel '+s.chap+' af '+s.chapN+' er læst. Næste: '+esc(s.chapT):'Hele historien er læst.'}</p>${s.book?`<p class="muted" style="margin-top:6px">Bog: ${esc(s.book)}${s.page?' (side '+esc(s.page)+(s.total?' af '+esc(s.total):'')+')':''}</p>`:''}</div>`;
+  h+=`<div class="card"><h3>Det ${K.han} har skrevet</h3>${(s.wr||[]).length?s.wr.slice().reverse().map(w=>`<div class="wr"><small>${esc(w.d)} · ${esc(w.p)}</small>${esc(w.t)}</div>`).join(''):'<p class="muted">Ingen tekster endnu.</p>'}</div>`;
+  h+=`<div class="card"><h3>Præmie</h3>${s.prize?`<p>${esc(s.prize)}: ${s.coins||0} af ${s.pcost} mønter</p><div class="bar"><i style="width:${Math.min(100,Math.round((s.coins||0)/(s.pcost||1)*100))}%"></i></div>`:'<p class="muted">Ingen præmie sat.</p>'}</div>`;
+  app.innerHTML=h+ctrl(K,s);bind();
+}
+function ctrl(K,s){return `<div class="card"><h3>Ændr ${K.n}s app</h3>${MSG?`<div class="msg">${esc(MSG)}</div>`:''}
+<p class="muted" style="margin-top:8px">Niveau i matematik</p><div class="row">${K.levels.map(n=>`<button class="btn alt ${s.mlvl===n?'sel':''}" data-a="mlvl" data-v="${n}">${['Let','Mellem','Svær'][n-1]}</button>`).join('')}</div>
+<p class="muted" style="margin-top:14px">Præmie at spare op til</p><input id="pz" placeholder="For eksempel: tur i biografen" value="${esc(s.prize||'')}"><input id="pc" inputmode="numeric" placeholder="Pris i mønter, for eksempel 9000" value="${s.pcost||''}"><button class="btn alt" data-a="prize">Gem præmien</button>
+<p class="muted" style="margin-top:14px">Giv ekstra mønter (skriv minus for at trække fra)</p><input id="bn" inputmode="numeric" placeholder="For eksempel 50"><input id="bw" placeholder="Hvorfor? For eksempel: flot hjælp derhjemme"><button class="btn alt" data-a="bonus">Giv mønter</button>
+<p class="muted" style="margin-top:14px">Send en besked til ${K.n}</p><textarea id="ms" rows="2" placeholder="For eksempel: Godt gået i dag!"></textarea><button class="btn" data-a="msg">Send besked</button></div>
+<p class="muted" style="text-align:center">Opdateres af sig selv.</p>`}
+function bind(){}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v,val=id=>(document.getElementById(id)||{}).value||'';
+  if(a==='pin'){if(val('pin').trim()==='0984'){UN=true;localStorage.setItem('far-ok','1');go()}else document.getElementById('pm').textContent='Forkert kode.'}
+  else if(a==='kid'){kid=v;localStorage.setItem('far-kid',v);MSG='';go()}
+  else if(a==='mlvl')cfg({mlvl:+v,mlvlId:Date.now()},'Niveauet er sendt.')
+  else if(a==='prize')cfg({prize:val('pz').trim(),pcost:Math.max(0,parseInt(val('pc'))||0),prizeId:Date.now()},'Præmien er sendt.')
+  else if(a==='bonus'){const n=parseInt(val('bn'));if(!n){MSG='Skriv et tal.';return render()}cfg({bonus:{id:Date.now(),n,why:val('bw').trim()}},(n>0?n+' mønter er sendt.':'Der bliver trukket '+(-n)+' mønter.'))}
+  else if(a==='msg'){const t=val('ms').trim();if(!t){MSG='Skriv en besked først.';return render()}cfg({msg:{id:Date.now(),t}},'Beskeden er sendt.')}
+});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(PEND)render()},300));
+function go(){render();if(UN){load(kid);listen()}}
+setInterval(()=>{if(UN&&!document.hidden)load(kid)},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&UN){load(kid);listen()}});
+go();
+</script>
+</body>
+</html>
