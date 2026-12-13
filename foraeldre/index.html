@@ -55,6 +55,8 @@ input,textarea{width:100%;font-size:17px;padding:11px;border:1px solid #cfd8d2;b
 const DB='https://arena-boern-default-rtdb.europe-west1.firebasedatabase.app/f/1152448a7b0d647794308790/';
 const KIDS={wael:{n:'Wael',c:'w',han:'han',levels:[1,2,3]},amira:{n:'Amira',c:'a',han:'hun',levels:[1,2]}};
 const SUBJ={dan:'Dansk',stav:'Stavning',ord:'Ordforråd',sprog:'Sætninger',mat:'Matematik',eng:'Engelsk',his:'Historie',nat:'Natur/teknologi',ara:'Arabisk',flot:'Flot sprog',laes:'Læseforståelse',geo:'Geografi',mix:'Mega-quiz',spr:'Verdens sprog',boss:'Boss'};
+const KN={gange:'Gange',gange2:'Store gangestykker',div:'Division',plus:'Plus',minus:'Minus',tekst:'Tekstopgaver',halv:'Halve og fjerdedele',dec:'Decimaltal',pct:'Procent',areal:'Areal og omkreds',afrund:'Afrunding',tid:'Tid',folge:'Talfølger',lign:'Ligninger',x10:'Gange med 10 og 100',enhed:'Enheder',hier:'Regnerækkefølge',pro:'Brøk som procent',brok:'Brøker',gns:'Gennemsnit'};
+const dk=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const DAGE=['søn','man','tir','ons','tor','fre','lør'];
 let PEND=false,kid=localStorage.getItem('far-kid')||'wael',D={},ES=null,MSG='',UN=localStorage.getItem('far-ok')==='1';
 const app=document.getElementById('app');
@@ -77,6 +79,9 @@ function render(){
   h+=`<div class="card"><h3>Sidste 7 dage</h3><div class="week">${(s.week||[]).map(w=>{const d=new Date(w.d);return `<div class="${w.n>=plan.length&&plan.length?'full':''}">${w.n}<small>${isNaN(d)?'':DAGE[d.getDay()]}</small></div>`}).join('')}</div></div>`;
   const st=s.stats||{},rows=Object.keys(st).map(k=>{const x=st[k],t=(x.r||0)+(x.w||0),p=t?Math.round((x.r||0)/t*100):0;return `<tr><td>${SUBJ[k]||k}</td><td>${t} svar</td><td>${p} % rigtige</td></tr>`}).join('');
   h+=`<div class="card"><h3>Hvor godt går det</h3>${rows?'<table>'+rows+'</table>':'<p class="muted">Ingen svar endnu.</p>'}</div>`;
+  const T=s.tests||[];h+=`<div class="card"><h3>Ugens test</h3>${T.length?`<div style="display:flex;align-items:flex-end;gap:6px;height:120px;margin-top:10px">${T.slice(-10).map(t=>`<div style="flex:1;text-align:center;font-size:12px"><div style="background:#16a34a;border-radius:6px 6px 0 0;height:${Math.max(4,t.p)}px"></div>${t.p}%<br><span class="muted">${esc(t.d.slice(5))}</span></div>`).join('')}</div>`:'<p class="muted">Testen kommer hver lørdag. Så kan du følge med her.</p>'}</div>`;
+  const tb=s.tabs||{},TO=[2,3,4,5,6,7,8,9,10];h+=`<div class="card"><h3>Gangetabeller</h3><p>${TO.map(n=>`${n}: ${(tb[n]||0)>=10?'<b class="ok">lært</b>':(tb[n]||0)+'/10'}`).join(' · ')}</p></div>`;
+  const mk=s.mk||{},wk=Object.keys(mk).sort((a,b)=>mk[b]-mk[a]);h+=`<div class="card"><h3>Matematik ${K.han} øver ekstra på</h3><p>${wk.length?wk.map(k=>esc(KN[k]||k)).join(', '):'<span class="muted">Ingen lige nu.</span>'}</p><p class="muted" style="margin-top:6px">Opgaver ${K.han} svarer forkert på, kommer igen de næste dage, indtil de sidder fast.</p></div>`;
   h+=`<div class="card"><h3>Ord ${K.han} skal øve</h3><p>${(s.hard||[]).length?s.hard.map(esc).join(', '):'<span class="muted">Ingen endnu.</span>'}</p></div>`;
   h+=`<div class="card"><h3>Læsning</h3><p>${s.chap<s.chapN?'Historien: kapitel '+s.chap+' af '+s.chapN+' er læst. Næste: '+esc(s.chapT):'Hele historien er læst.'}</p>${s.book?`<p class="muted" style="margin-top:6px">Bog: ${esc(s.book)}${s.page?' (side '+esc(s.page)+(s.total?' af '+esc(s.total):'')+')':''}</p>`:''}</div>`;
   h+=`<div class="card"><h3>Det ${K.han} har skrevet</h3>${(s.wr||[]).length?s.wr.slice().reverse().map(w=>`<div class="wr"><small>${esc(w.d)} · ${esc(w.p)}</small>${esc(w.t)}</div>`).join(''):'<p class="muted">Ingen tekster endnu.</p>'}</div>`;
@@ -84,7 +89,9 @@ function render(){
   app.innerHTML=h+ctrl(K,s);bind();
 }
 function ctrl(K,s){return `<div class="card"><h3>Ændr ${K.n}s app</h3>${MSG?`<div class="msg">${esc(MSG)}</div>`:''}
-<p class="muted" style="margin-top:8px">Niveau i matematik</p><div class="row">${K.levels.map(n=>`<button class="btn alt ${s.mlvl===n?'sel':''}" data-a="mlvl" data-v="${n}">${['Let','Mellem','Svær'][n-1]}</button>`).join('')}</div>
+<p class="muted" style="margin-top:8px">Ugens emne i skolen</p><input id="tp" placeholder="For eksempel: brøker, procent, navneord" value="${esc(s.topic||'')}"><p class="muted">Appen forstår blandt andet: brøker, procent, gangetabeller, division, decimaltal, areal, ligninger, gennemsnit, navneord, udsagnsord, tillægsord, komma, stavning.</p><button class="btn alt" data-a="topic">Gem ugens emne</button>
+<p class="muted" style="margin-top:14px">Fridag ved sygdom eller ferie</p><button class="btn alt" data-a="free" ${s.free?'disabled':''}>${s.free?'Det er fridag i dag':'Giv fridag i dag'}</button>
+<p class="muted" style="margin-top:14px">Niveau i matematik</p><div class="row">${K.levels.map(n=>`<button class="btn alt ${s.mlvl===n?'sel':''}" data-a="mlvl" data-v="${n}">${['Let','Mellem','Svær'][n-1]}</button>`).join('')}</div>
 <p class="muted" style="margin-top:14px">Præmier. Én pr. linje: mønter, mellemrum, præmie. Skriv (koster penge) bag ting, der koster penge. Cirka 100 mønter er en god dag. Barnets butik åbner kun om fredagen.</p><textarea id="rwt" rows="7">${esc((s.rw||[]).map(r=>r[0]+' '+r[1]).join('\n'))}</textarea><button class="btn alt" data-a="rw">Gem præmierne</button>
 <p class="muted" style="margin-top:14px">Giv ekstra mønter (skriv minus for at trække fra)</p><input id="bn" inputmode="numeric" placeholder="For eksempel 50"><input id="bw" placeholder="Hvorfor? For eksempel: flot hjælp derhjemme"><button class="btn alt" data-a="bonus">Giv mønter</button>
 <p class="muted" style="margin-top:14px">Send en besked til ${K.n}</p><textarea id="ms" rows="2" placeholder="For eksempel: Godt gået i dag!"></textarea><button class="btn" data-a="msg">Send besked</button></div>
@@ -93,6 +100,8 @@ function bind(){}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v,val=id=>(document.getElementById(id)||{}).value||'';
   if(a==='pin'){if(val('pin').trim()==='0984'){UN=true;localStorage.setItem('far-ok','1');go()}else document.getElementById('pm').textContent='Forkert kode.'}
   else if(a==='kid'){kid=v;localStorage.setItem('far-kid',v);MSG='';go()}
+  else if(a==='topic')cfg({topic:{t:val('tp').trim(),id:Date.now()}},val('tp').trim()?'Ugens emne er sendt.':'Ugens emne er fjernet.')
+  else if(a==='free')cfg({free:{d:dk(),id:Date.now()}},'Fridagen er sendt.')
   else if(a==='mlvl')cfg({mlvl:+v,mlvlId:Date.now()},'Niveauet er sendt.')
   else if(a==='rw'){const L=val('rwt').split('\n').map(l=>{const m=l.trim().match(/^(\d+)\s+(.+)$/);return m?[+m[1],m[2].trim()]:null}).filter(Boolean);if(!L.length){MSG='Skriv mindst én linje, for eksempel: 1000 Chokolade';return render()}cfg({rw:L,rwId:Date.now()},'Præmierne er sendt.')}
   else if(a==='bonus'){const n=parseInt(val('bn'));if(!n){MSG='Skriv et tal.';return render()}cfg({bonus:{id:Date.now(),n,why:val('bw').trim()}},(n>0?n+' mønter er sendt.':'Der bliver trukket '+(-n)+' mønter.'))}
