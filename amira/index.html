@@ -189,7 +189,13 @@ function qTab(n){const m=rnd(1,10);return {t:'num',s:'mat',lab:n+'-tabellen',q:n
 const MK=()=>S.mk||(S.mk={});
 function isFree(){return S.free===dkey()}
 function giveFree(){S.free=dkey();if(S.sday!==dkey()){S.streak=streakNow()+1;S.sday=dkey()}save()}
-function qTest(){return qMat(6).concat(qStav(3),qOrd(3))}
+function wkKey(){const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return dkey(d)}
+function WK(){if(!S.wk||S.wk.w!==wkKey())S.wk={w:wkKey(),k:{}};return S.wk}
+function qTest(){const L=S.mlvl,ks=Object.keys(WK().k).filter(k=>k!=='tabel').sort((a,b)=>WK().k[b]-WK().k[a]).slice(0,6),M=MK(),out=[];
+  Object.keys(M).filter(k=>M[k]>0).slice(0,2).forEach(k=>out.push(qMatOne(L,k)));
+  const tb=Object.keys(WK().tb||{}).map(Number);if(tb.length)out.push(qTab(pick(tb)));
+  for(let i=0;out.length<6;i++)out.push(ks.length?qMatOne(L,ks[i%ks.length]):qMatOne(L));
+  return shuf(out.slice(0,6)).concat(qStav(3),qOrd(3))}
 function ttsText(q){return String(q.q).replace(/·/g,' gange ').replace(/ : /g,' divideret med ').replace(/−/g,' minus ').replace(/= \?/g,'').replace(/m²/g,'kvadratmeter')}
 function rwHtml(){const c=S.coins,kost=r=>/koster penge/i.test(r[1]);
   const card=(r)=>{const i=S.rw.indexOf(r),ok=c>=r[0],mis=r[0]-c,d=Math.ceil(mis/100);return `<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><h3>${esc(r[1].replace(/\s*\(koster penge\)/i,''))}</h3><b style="white-space:nowrap">${r[0]} mønter</b></div><div class="xpbar"><i style="width:${Math.min(100,Math.round(c/r[0]*100))}%"></i></div><p class="muted" style="margin:6px 0 ${ok?10:0}px">${ok?'Du har mønter nok!':'Du mangler '+mis+' mønter. Det er cirka '+d+' '+(d===1?'god dag':'gode dage')+' med missioner.'}</p>${ok?`<button class="btn" data-a="rwin" data-v="${i}">${WIN===i?'Tryk igen for at hente':'Hent præmien'}</button>`:''}</div>`};
@@ -299,7 +305,7 @@ function plan(){
   const skriv={id:'skriv',c:'dan',n:'Skriv selv',sub:'Skriv en lille tekst på mindst '+skrivMin()+' ord',min:WE()?10:7};
   const laes=(S.chap||0)<STORY.length?{id:'laes',c:'dan',n:'Læs dagens kapitel',sub:'Opfinderklubben. '+STORY[S.chap||0].t.split(':')[0]+'. Bagefter spørgsmål',min:WE()?18:15}:{id:'laes',c:'dan',n:'Læs i din bog',sub:'Inden du skal sove. '+laesMin()+' minutter og '+(WE()?3:2)+' spørgsmål',min:WE()?24:16};
   const ord={id:'ord',c:'laes',n:'Læs og forstå',sub:'En kort tekst med spørgsmål og 4 ord',min:5};
-  if(WE())return [mat,ord,ara,{id:'quiz',c:'mix',n:'Mega-quiz',sub:'Historie, natur og geografi',min:5},skriv,d===6?{id:'test',c:'mix',n:'Ugens test',sub:'12 opgaver. Se hvor meget du har lært i denne uge',min:6}:boss,laes];
+  if(WE())return [mat,ord,ara,{id:'quiz',c:'mix',n:'Mega-quiz',sub:'Historie, natur og geografi',min:5},skriv,d===0?{id:'test',c:'mix',n:'Ugens test',sub:'12 opgaver om det, du har øvet i denne uge',min:6}:boss,laes];
   const dd={1:{id:'sprog',c:'sprog',n:'Byg sætninger',sub:'Find ordet, der mangler, og byg sætninger',min:6},2:{id:'flot',c:'flot',n:'Skriv flottere',sub:'Gode ord, komma og punktum',min:5},3:ord}[d>3?d-3:d];
   const f={1:['eng','Engelsk','Ord og betydning'],2:['his','Historie','Quiz om gamle dage'],3:['geo','Geografi','Danmark og verden'],4:['eng','Engelsk','Ord, du skal kunne'],5:['nat','Natur/teknologi','Quiz om naturen']}[d];
   const hand={id:'hand',c:'stav',n:'Diktat',sub:'Hør sætninger og skriv dem helt rigtigt',min:7};
@@ -456,6 +462,7 @@ function check(val){
     if(!q.retry){const s0=S.stats[q.s]||(S.stats[q.s]={r:0,w:0});s0.w++}
     if(q.t==='spell'&&!S.hard.includes(q.w))S.hard.push(q.w);if(q.hw&&!S.hard.includes(q.hw))S.hard.push(q.hw);if(q.hv!=null&&!S.ho.includes(q.hv))S.ho.push(q.hv);
     R.tries=1;if(q.t==='mcq')R.bad=[val];R.typed='';R.pk=[];R.combo=0;beep(false);save();return render()}
+  if(q.t==='num'&&q.k&&!q.retry&&R.id!=='test'){const w=WK();w.k[q.k]=(w.k[q.k]||0)+1;if(q.tb){w.tb=w.tb||{};w.tb[q.tb]=1}}
   if(q.tb&&!q.retry){S.tabs=S.tabs||{};S.tabs[q.tb]=ok&&!R.tries?(S.tabs[q.tb]||0)+1:Math.max(0,(S.tabs[q.tb]||0)-2)}
   if(q.t==='num'&&q.k&&q.k!=='tabel'&&!q.retry){const M=MK();if(ok&&!R.tries)M[q.k]=Math.max(0,(M[q.k]||0)-1);else M[q.k]=Math.min(6,(M[q.k]||0)+2);if(!M[q.k])delete M[q.k]}
   const st=S.stats[q.s]||(S.stats[q.s]={r:0,w:0});
