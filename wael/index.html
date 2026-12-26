@@ -56,7 +56,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .sec{font-family:var(--disp);font-weight:700;font-size:16px;color:var(--mu);text-transform:uppercase;letter-spacing:1.5px;margin-top:6px}
 .tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid var(--ink);display:flex;justify-content:center}
 .tabs div{display:flex;width:100%;max-width:480px}
-.tabs button{flex:1;padding:13px 4px 17px;font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.5px;font-size:17px;color:var(--mu)}
+.tabs button{flex:1;padding:13px 4px 17px;font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.3px;font-size:14px;color:var(--mu)}
 .tabs button.on{color:var(--ink);box-shadow:inset 0 4px 0 var(--ink)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .tile{background:var(--card);border:2px solid var(--ink);border-top:10px solid var(--c);padding:14px 12px;text-align:left;box-shadow:4px 4px 0 var(--ink)}
@@ -153,7 +153,7 @@ const HIS=['Hvornår var vikingetiden cirka?|År 800 til 1050|År 1500 til 1700|
 const NAT=['Hvem opfandt LEGO-klodsen i Danmark?|Ole Kirk Christiansen|H.C. Andersen|Niels Bohr|Christian 4.|LEGO blev skabt i Billund. Navnet kommer af leg godt.','Hvad opfandt Thomas Edison, som lyser i dit loft?|Pæren|Telefonen|Bilen|Flyet|Edison gjorde elpæren praktisk omkring 1879.','Hvem fløj det første motorfly i 1903?|Brødrene Wright|Brødrene Grimm|Vikingerne|Christopher Columbus|Flyet fløj kun 12 sekunder første gang.','Hvad bruger en solcelle til at lave strøm?|Sollys|Vind|Vand|Kul|Solceller laver strøm direkte af lys.','Hvad bruger en vindmølle til at lave strøm?|Vind|Sollys|Benzin|Is|Danmark er kendt for sine vindmøller.','Hvad gør en motor i en elbil?|Laver strøm om til bevægelse|Laver benzin|Laver lys|Laver lyd|Elmotoren bruger strøm fra batteriet.','Hvad er en prototype?|Den første model af en opfindelse|En færdig fabrik|En slags robot|En opskrift|Opfindere tester prototyper og gør dem bedre.','Hvad er et kredsløb?|En lukket ring, som strømmen løber i|En rund bane til cykler|En slags batteri|Et spil|Hvis ringen er brudt, løber der ingen strøm.','Hvilket materiale leder strøm bedst?|Kobber|Plastik|Træ|Gummi|Derfor er ledninger lavet af kobber indeni.','Hvad måler man strøm i?|Volt og ampere|Kilo og gram|Meter og centimeter|Grader|Et batteri på 1,5 volt er et almindeligt AA-batteri.','Hvorfor flyder et stort skib af stål?|Det skubber meget vand væk|Stål er lettere end vand|Det har vinger|Det er fyldt med helium|Formen gør, at skibet fortrænger meget vand.','Hvad laver en 3D-printer?|Ting i plastik lag for lag|Tegninger på papir|Billeder på skærmen|Mad af mel|Den bygger tingen op i tynde lag.','Hvad er en sensor?|En del, der kan mærke noget, fx lys eller afstand|En slags motor|Et batteri|En skærm|Robotter bruger sensorer til at mærke verden.','Hvad kalder man en liste med kommandoer til en computer?|Et program|En opskrift på mad|En sang|Et kort|Computeren følger kommandoerne i rækkefølge.','Hvad opfandt Alexander Graham Bell?|Telefonen|Cyklen|Radioen|Fjernsynet|Bell fik patent på telefonen i 1876.','Hvad er en vægtstang?|En stang, der vipper over et punkt og gør det lettere at løfte|En vægt i fitness|En stige|En lineal|En vippe på legepladsen er en vægtstang.','Ved hvor mange grader koger vand?|100 grader|50 grader|0 grader|200 grader|Vand koger ved 100 grader.','Ved hvor mange grader fryser vand til is?|0 grader|10 grader|100 grader|-50 grader|Vand fryser ved 0 grader.','Hvad laver planter ved fotosyntese?|Ilt og sukker|Sten|Salt|Røg|Planter bruger sollys, vand og CO2 til at lave ilt og sukker.','Hvor mange planeter er der i vores solsystem?|8|7|9|12|Der er 8 planeter. Jorden er nummer 3 fra Solen.','Hvilken planet er størst?|Jupiter|Jorden|Mars|Merkur|Jupiter er den største planet.','Hvilken planet er tættest på Solen?|Merkur|Venus|Jorden|Saturn|Merkur ligger tættest på Solen.','Hvor lang tid er Jorden om at komme rundt om Solen?|Et år|En dag|En måned|En uge|Det tager cirka 365 dage.','Hvor lang tid er Jorden om at dreje rundt om sig selv?|24 timer|1 time|1 år|7 dage|Derfor har vi dag og nat.','Hvilke tre former kan vand have?|Fast, flydende og gas|Varm, kold og lun|Stor, lille og mellem|Blå, hvid og grå|Is, vand og damp.','Hvad gør hjertet?|Pumper blod rundt i kroppen|Fordøjer mad|Trækker vejret|Tænker|Hjertet er en muskel, der pumper blod.','Hvad henter lungerne fra luften?|Ilt|Vand|Sukker|Salt|Kroppen skal bruge ilt hele tiden.','Hvilket dyr er et pattedyr?|Hval|Haj|Ørred|Krokodille|Hvaler føder levende unger og giver dem mælk.','Hvor mange ben har en edderkop?|8|6|4|10|Edderkopper har 8 ben. Insekter har 6.','Hvor mange ben har et insekt?|6|8|4|12|Alle insekter har 6 ben.','Hvad tiltrækker en magnet?|Jern|Træ|Plastik|Glas|Magneter tiltrækker jern og nogle få andre metaller.','Hvilket materiale leder strøm godt?|Kobber|Gummi|Træ|Plastik|Derfor er ledninger lavet af kobber indeni.','Hvad får ting til at falde ned mod jorden?|Tyngdekraften|Vinden|Magnetisme|Lyset|Jorden trækker alt ned mod sig.','Hvad er vedvarende energi?|Vind og sol|Kul|Olie|Benzin|Vind og sol slipper ikke op.','Hvad er hurtigst?|Lys|Lyd|En bil|Et fly|Derfor ser man lynet, før man hører tordenen.','Hvad sker der, når vand fordamper?|Det bliver til damp|Det bliver til is|Det forsvinder for altid|Det bliver til sten|Dampen stiger op og bliver til skyer.','Hvad måler et termometer?|Temperatur|Vægt|Længde|Fart|Temperatur måles i grader.','Hvad er et fossil?|Et aftryk af et meget gammelt dyr eller en plante|En slags vulkan|En ny sten|Et rumskib|Fossiler kan være mange millioner år gamle.','Hvad kalder man dyr, der kun spiser planter?|Planteædere|Rovdyr|Ådselædere|Insekter|En ko er planteæder. En løve er rovdyr.'];
 const ARAB='ا|alif|a,ب|ba|b,ت|ta|t,ث|tha|th som i engelsk think,ج|jim|dj,ح|ha (dyb)|et dybt h fra halsen,خ|kha|ch som i tysk Bach,د|dal|d,ذ|dhal|th som i engelsk the,ر|ra|rullende r,ز|zay|z,س|sin|s,ش|shin|sj,ص|sad|tungt s,ض|dad|tungt d,ط|ta (tung)|tungt t,ظ|za (tung)|tungt z,ع|ayn|en lyd dybt i halsen,غ|ghayn|r nede i halsen,ف|fa|f,ق|qaf|k dybt i halsen,ك|kaf|k,ل|lam|l,م|mim|m,ن|nun|n,ه|ha (let)|let h,و|waw|w eller u,ي|ya|j eller i'.split(',').map(x=>x.split('|'));
 const ARAW=[["واحد", "wahid", "en (1)"], ["اثنان", "ithnan", "to (2)"], ["ثلاثة", "thalatha", "tre (3)"], ["أربعة", "arba'a", "fire (4)"], ["خمسة", "khamsa", "fem (5)"], ["ستة", "sitta", "seks (6)"], ["سبعة", "sab'a", "syv (7)"], ["ثمانية", "thamaniya", "otte (8)"], ["تسعة", "tis'a", "ni (9)"], ["عشرة", "'ashara", "ti (10)"], ["أحمر", "ahmar", "rød"], ["أزرق", "azraq", "blå"], ["أخضر", "akhdar", "grøn"], ["أصفر", "asfar", "gul"], ["أبيض", "abyad", "hvid"], ["أسود", "aswad", "sort"], ["أب", "ab", "far"], ["أم", "umm", "mor"], ["أخ", "akh", "bror"], ["أخت", "ukht", "søster"], ["جد", "jadd", "bedstefar"], ["جدة", "jadda", "bedstemor"], ["قطة", "qitta", "kat"], ["كلب", "kalb", "hund"], ["حصان", "hisan", "hest"], ["سمكة", "samaka", "fisk"], ["طائر", "ta'ir", "fugl"], ["أسد", "asad", "løve"], ["ماء", "maa", "vand"], ["حليب", "halib", "mælk"], ["خبز", "khubz", "brød"], ["تفاحة", "tuffaha", "æble"], ["أرز", "aruzz", "ris"], ["مدرسة", "madrasa", "skole"], ["كتاب", "kitab", "bog"], ["قلم", "qalam", "blyant"], ["معلم", "mu'allim", "lærer"], ["باب", "bab", "dør"], ["بيت", "bayt", "hus"], ["يد", "yad", "hånd"], ["عين", "'ayn", "øje"], ["رأس", "ra's", "hoved"], ["قلب", "qalb", "hjerte"], ["مرحبا", "marhaba", "hej"], ["شكرا", "shukran", "tak"], ["نعم", "na'am", "ja"], ["لا", "la", "nej"], ["صباح الخير", "sabah al-khayr", "godmorgen"], ["مع السلامة", "ma'a as-salama", "farvel"], ["شمس", "shams", "sol"], ["قمر", "qamar", "måne"], ["ولد", "walad", "dreng"], ["بنت", "bint", "pige"]];
-const SUBJ={dan:['Dansk','#1d4ed8'],stav:['Stavning','#1d4ed8'],ord:['Ordforråd','#7b2cbf'],sprog:['Sætninger','#c2255c'],mat:['Matematik','#0a7d3c'],eng:['Engelsk','#f77f00'],his:['Historie','#8a5a00'],nat:['Natur/teknologi','#0096c7'],ara:['Arabisk','#005f73'],flot:['Flot sprog','#c2255c'],laes:['Læseforståelse','#1d4ed8'],geo:['Geografi','#005f73'],mix:['Mega-quiz','#f77f00'],spr:['Verdens sprog','#7b2cbf'],boss:['Boss','#d00000']};
+const SUBJ={dan:['Dansk','#1d4ed8'],stav:['Stavning','#1d4ed8'],ord:['Ordforråd','#7b2cbf'],sprog:['Sætninger','#c2255c'],mat:['Matematik','#0a7d3c'],eng:['Engelsk','#f77f00'],his:['Historie','#8a5a00'],nat:['Natur/teknologi','#0096c7'],ara:['Arabisk','#005f73'],flot:['Flot sprog','#c2255c'],laes:['Læseforståelse','#1d4ed8'],geo:['Geografi','#005f73'],mix:['Mega-quiz','#f77f00'],spr:['Verdens sprog','#7b2cbf'],boss:['Boss','#d00000'],sport:['Sport','#e8590c']};
 const DAGE=['Søndag','Mandag','Tirsdag','Onsdag','Torsdag','Fredag','Lørdag'];
 const FAG={0:['xdan','Ekstra dansk','Stav, ord og sætninger','dan'],1:['eng','Engelsk','Du har engelsk i dag'],2:['xmat','Ekstra matematik','10 opgaver mere. Du har matematik i dag','mat'],3:['xdan','Ekstra dansk','Stav, ord og sætninger','dan'],4:['hn','',''],5:['xmat','Ekstra matematik','10 opgaver mere. Du har matematik i dag','mat'],6:['ara','Arabisk','Øv dig før arabisk skole i morgen']};
 const AVA=[['7',0,'#0e1116'],['10',100,'#d00000'],['9',100,'#1d4ed8'],['11',200,'#0a7d3c'],['8',200,'#f77f00'],['1',300,'#7b2cbf'],['4',300,'#0096c7'],['23',500,'#c2255c'],['14',700,'#8a5a00'],['21',900,'#005f73'],['77',1200,'#6a040f'],['99',1500,'#b8860b']];
@@ -325,7 +325,7 @@ function head(){const l=level(),a=need(l),b=need(l+1);return `<div class="top">$
 function render(){
   clearTimeout(AUTO);
   const full=R||V.scr;tabs.style.display=full?'none':'';
-  tabs.innerHTML='<div>'+[['home','Missioner'],['train','Ekstra'],['shop','Butik'],['par','Forældre']].map(t=>`<button data-a="tab" data-v="${t[0]}" class="${V.tab===t[0]?'on':''}">${t[1]}</button>`).join('')+'</div>';
+  tabs.innerHTML='<div>'+[['home','Missioner'],['train','Ekstra'],['sport','Sport'],['shop','Butik'],['par','Forældre']].map(t=>`<button data-a="tab" data-v="${t[0]}" class="${V.tab===t[0]?'on':''}">${t[1]}</button>`).join('')+'</div>';
   if(R)return drawQ();
   if(V.scr==='read')return drawRead();
   if(V.scr==='write')return drawWrite();
@@ -335,7 +335,8 @@ function render(){
   if(V.scr==='story'){const nw=V.last!=='story';V.last='story';drawStory();if(nw)window.scrollTo(0,0);return}
   V.last=V.scr;
   if(V.scr==='sum')return drawSum();
-  ({home:drawHome,train:drawTrain,shop:drawShop,par:drawPar})[V.tab]();
+  if(V.scr==='sport')return drawSport();
+  ({home:drawHome,train:drawTrain,sport:drawSportHome,shop:drawShop,par:drawPar})[V.tab]();
   window.scrollTo(0,0);
 }
 function drawHome(){
@@ -359,7 +360,7 @@ function drawTrain(){
 function drawShop(){
   const dn=Object.keys(today().done).length;
   if(!shopOpen()){const dd=(SHOPDAY-new Date().getDay()+7)%7;app.innerHTML=head()+(S.msgw?`<div class="fb ok" data-a="msgw" style="cursor:pointer"><b>Præmie hentet</b>${esc(S.msgw)}<br><small>Tryk for at lukke</small></div>`:'')+`<div class="card" style="text-align:center"><h3>Butikken åbner fredag</h3><p style="margin:8px 0">Én gang om ugen kan du se, hvor langt du er nået, og hente en præmie.</p><p class="muted">${dd===1?'Det er i morgen.':'Der er '+dd+' dage til.'} Indtil da: fokus på dagens missioner.</p><button class="btn" data-a="tab" data-v="home" style="margin-top:12px">Til missionerne</button></div>`;return}
-  app.innerHTML=head()+(S.msgw?`<div class="fb ok" data-a="msgw" style="cursor:pointer"><b>Præmie hentet</b>${esc(S.msgw)}<br><small>Tryk for at lukke</small></div>`:'')+rwHtml()+(dn<5?`<div class="sec">Trøjer</div><div class="card"><p class="muted">Trøje-butikken åbner, når du har klaret 5 missioner i dag. Du har klaret ${dn}.</p></div>`:'<div class="sec">Trøjer. Køb for dine mønter</div><div class="shop">'+AVA.map((a,i)=>{const own=S.own.includes(i);return `<button data-a="buy" data-v="${i}" class="${own?'own':''} ${S.ava===i?'sel':''}">${ava(i)}<small>${S.ava===i?'Valgt':own?'Din':a[1]+' mønter'}</small></button>`}).join('')+'</div><p class="muted">Husk: mønter du bruger på trøjer, tager længere tid at spare op igen.</p>')+'<p class="muted">Du får 5 mønter for hver stjerne i dagens missioner. Ekstra giver XP, men ikke mønter.</p>';
+  app.innerHTML=head()+(S.msgw?`<div class="fb ok" data-a="msgw" style="cursor:pointer"><b>Præmie hentet</b>${esc(S.msgw)}<br><small>Tryk for at lukke</small></div>`:'')+rwHtml()+(dn<5?`<div class="sec">Trøjer</div><div class="card"><p class="muted">Trøje-butikken åbner, når du har klaret 5 missioner i dag. Du har klaret ${dn}.</p></div>`:'<div class="sec">Trøjer. Køb for dine mønter</div><div class="shop">'+AVA.map((a,i)=>{const own=S.own.includes(i);return `<button data-a="buy" data-v="${i}" class="${own?'own':''} ${S.ava===i?'sel':''}">${ava(i)}<small>${S.ava===i?'Valgt':own?'Din':a[1]+' mønter'}</small></button>`}).join('')+'</div><p class="muted">Husk: mønter du bruger på trøjer, tager længere tid at spare op igen.</p>')+'<p class="muted">Du får 5 mønter for hver stjerne i dagens missioner. Dagens træning giver 15 mønter. Ekstra giver XP, men ikke mønter.</p>';
 }
 const cyrb=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let r=0;r<2000;r++)for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return (4294967296*(2097151&b)+(a>>>0)).toString(36)};
 const RHASH='1n8ycln9nyu';
@@ -387,7 +388,7 @@ const DB='https://arena-boern-default-rtdb.europe-west1.firebasedatabase.app/f/1
 let CT=0,CB=0,CFGT=0;
 function cloudSum(){const p=plan(),dn=today().done,wk=[];
   for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);wk.push({d:dkey(d),n:Object.keys((S.days[dkey(d)]||{done:{}}).done).length})}
-  return {t:Date.now(),name:S.name,xp:S.xp,coins:S.coins,streak:S.streak,lvl:level(),mlvl:S.mlvl,rw:S.rw,won:S.won.slice(-10),tests:S.tests||[],tabs:S.tabs||{},mk:S.mk||{},topic:(S.topic&&S.topic.t)||'',free:S.free===dkey(),
+  return {t:Date.now(),name:S.name,xp:S.xp,coins:S.coins,streak:S.streak,lvl:level(),mlvl:S.mlvl,rw:S.rw,won:S.won.slice(-10),tests:S.tests||[],sport:!!(S.spd||{})[dkey()],tabs:S.tabs||{},mk:S.mk||{},topic:(S.topic&&S.topic.t)||'',free:S.free===dkey(),
     plan:p.map(m=>({id:m.id,n:m.n,min:m.min,ok:dn[m.id]||0})),week:wk,gu:today().gu||0,
     stats:S.stats,hard:S.hard.slice(0,30),chap:S.chap||0,chapN:STORY.length,chapT:(S.chap||0)<STORY.length?STORY[S.chap||0].t:'',
     book:S.book,page:S.page,total:S.total,books:S.books,
@@ -426,6 +427,85 @@ function gbHtml(){if(!GB)return '';const g=GB;
   return `<div class="card" style="width:100%;text-align:center;background:#fff7d6"><h3>${t}</h3><div style="margin-top:8px">${x}</div></div>`}
 function gStart(){GB.play=true;GB.sc=0;GB.t=15;render();clearInterval(GT);GT=setInterval(()=>{GB.t--;const e=document.getElementById('gtm');if(e)e.textContent=GB.t;if(GB.t<=0){clearInterval(GT);GB.play=false;GB.done=GB.sc;if(GB.sc>(S.best||0)){S.best=GB.sc;save()}render()}},1000)}
 function gHit(){if(!GB||!GB.play)return;GB.sc++;const s=document.getElementById('gstar'),a=document.getElementById('garea');document.getElementById('gsc').textContent=GB.sc;if(s&&a){s.style.left=Math.floor(Math.random()*(a.clientWidth-56))+'px';s.style.top=Math.floor(Math.random()*(a.clientHeight-56))+'px'}}
+
+
+/* ---------- DAGENS TRÆNING ---------- */
+// [navn, forklaring, animation, hold-øvelse]
+const OEV={
+ varm:[['Løb på stedet','Løb stille og roligt på stedet. Løft fødderne lidt.','run'],['Armcirkler','Stræk armene ud til siden. Lav cirkler med armene.','armc'],['Hoftecirkler','Hænderne på hofterne. Drej hofterne rundt i store cirkler.','hipc'],['Høje knæ, langsomt','Gå på stedet, og løft knæene højt, ét ad gangen.','knee']],
+ styrke:[['Squats','Fødderne i skulderbredde. Sæt dig ned, som om du sidder på en stol, og rejs dig igen. Ryggen er lige.','squat'],['Armbøjninger','Hænderne i gulvet under skuldrene. Du må have knæene i gulvet. Bøj armene, og skub op igen.','push'],['Planke','Lig på underarmene og tæerne. Hold kroppen lige som en planke. Træk vejret roligt.','plank',1],['Hofteløft','Lig på ryggen med bøjede knæ. Løft numsen op mod loftet, og sænk den igen.','bridge'],['Udfaldsskridt','Tag et stort skridt frem, og bøj begge knæ. Skub tilbage, og skift ben.','lunge'],['Superman','Lig på maven. Løft arme og ben lidt op fra gulvet, og hold et øjeblik.','super'],['Bjørnegang','Gå på hænder og fødder med numsen oppe. Frem og tilbage i stuen.','bear']],
+ kondi:[['Sprællemænd','Hop ud med ben og arme, og hop sammen igen.','jack'],['Bjergbestiger','Stå som i en armbøjning. Træk knæene skiftevis op mod brystet, hurtigt.','climb'],['Skøjteløberhop','Hop fra side til side på ét ben, som en skøjteløber.','skate'],['Høje knæ','Løb på stedet, og løft knæene så højt, du kan.','knee'],['Hælspark','Løb på stedet, og spark hælene op mod numsen.','heel'],['Stjernehop','Hop højt op, og spred arme og ben ud som en stjerne.','star'],['Squat-hop','Lav en squat, og hop op fra bunden. Land blødt.','sjump']],
+ balance:[['Flamingo','Stå på ét ben. Skift ben halvvejs. Kan du lukke øjnene?','flam',1],['Flyvemaskine','Stå på ét ben. Læn dig frem, og stræk det andet ben bagud og armene frem.','plane',1],['Krabbegang','Sid på gulvet, hænderne bag dig, og løft numsen. Gå som en krabbe.','crab'],['Line-gang','Gå langs en lige linje, hæl mod tå, med armene ud til siden.','walk'],['Tå-stand','Stå helt oppe på tæerne med armene oppe. Hold balancen.','toes',1]],
+ strak:[['Stræk dig mod loftet','Stræk armene højt op, og stå på tæerne. Hold det.','toes'],['Rør tæerne','Stå med strakte ben, og bøj dig langsomt ned mod tæerne.','touch'],['Lårstræk','Stå på ét ben. Tag fat i den anden fod bag dig, og træk den op mod numsen. Skift ben.','quad'],['Sommerfugl','Sid med fodsålerne mod hinanden. Pres knæene blidt ned mod gulvet.','fly'],['Kattestræk','På alle fire. Lav en høj rund ryg som en kat, og så en hul ryg.','cat']]};
+const SPDAG={1:['styrke','Styrke'],2:['kondi','Kondition'],3:['balance','Balance og styrke'],4:['styrke','Styrke'],5:['kondi','Kondition'],6:['kondi','Sjov kondition'],0:['balance','Balance og styrke']};
+const AMI=()=>S.name==='Amira';
+/* figur: vinkler i grader, 0 = lige ned, 90 = mod højre, 180 = op, -90 = mod venstre */
+const ST={x:100,y:96,t:180,la:[-12,-8],ra:[12,8],ll:[-6,-4],rl:[6,4]};
+const P=(o)=>Object.assign({},ST,o);
+const ANIM={
+ run:[P({la:[30,100],ra:[-30,60],ll:[40,-30],rl:[-10,-40]}),P({la:[-30,60],ra:[30,100],ll:[-10,-40],rl:[40,-30]}),.5],
+ knee:[P({la:[40,110],ra:[-30,40],ll:[90,0],rl:[0,0],y:94}),P({la:[-30,40],ra:[40,110],ll:[0,0],rl:[90,0],y:94}),.6],
+ heel:[P({la:[30,100],ra:[-30,60],ll:[0,-150],rl:[0,0]}),P({la:[-30,60],ra:[30,100],ll:[0,0],rl:[0,-150]}),.5],
+ armc:[P({la:[-80,-80],ra:[80,80]}),P({la:[-100,-100],ra:[100,100]}),.4],
+ hipc:[P({x:94,t:172,la:[-40,10],ra:[40,-10]}),P({x:106,t:188,la:[-40,10],ra:[40,-10]}),.9],
+ jack:[P({}),P({y:100,la:[-160,-170],ra:[160,170],ll:[-28,-28],rl:[28,28]}),.7],
+ star:[P({}),P({y:78,la:[-130,-135],ra:[130,135],ll:[-35,-35],rl:[35,35]}),.8],
+ skate:[P({x:80,t:165,la:[60,60],ra:[50,40],ll:[-10,-10],rl:[-40,-80]}),P({x:120,t:195,la:[-50,-40],ra:[-60,-60],ll:[40,80],rl:[10,10]}),.8],
+ squat:[P({la:[90,90],ra:[90,90],ll:[0,0],rl:[0,0]}),P({x:92,y:121,t:150,la:[90,90],ra:[90,90],ll:[80,-20],rl:[80,-20]}),1.4],
+ sjump:[P({x:92,y:121,t:150,la:[-20,-20],ra:[-20,-20],ll:[80,-20],rl:[80,-20]}),P({y:86,la:[170,175],ra:[170,175],ll:[0,0],rl:[0,0]}),1],
+ lunge:[P({la:[-5,-5],ra:[5,5],ll:[0,0],rl:[0,0]}),P({y:118,la:[-5,-5],ra:[5,5],ll:[75,0],rl:[-30,-80]}),1.4],
+ push:[P({x:80,y:124,t:115,la:[0,0],ra:[0,0],ll:[-65,-65],rl:[-65,-65]}),P({x:80,y:131,t:104,la:[-60,35],ra:[-60,35],ll:[-74,-74],rl:[-74,-74]}),1.2],
+ plank:[P({x:80,y:128,t:104,la:[0,90],ra:[0,90],ll:[-77,-77],rl:[-77,-77]}),P({x:80,y:127,t:104,la:[0,90],ra:[0,90],ll:[-77,-77],rl:[-77,-77]}),1.6],
+ climb:[P({x:80,y:124,t:115,la:[0,0],ra:[0,0],ll:[80,-40],rl:[-65,-65]}),P({x:80,y:124,t:115,la:[0,0],ra:[0,0],ll:[-65,-65],rl:[80,-40]}),.5],
+ bridge:[P({x:100,y:140,t:-90,la:[88,88],ra:[88,88],ll:[140,10],rl:[140,10]}),P({x:100,y:122,t:-68,la:[80,85],ra:[80,85],ll:[95,6],rl:[95,6]}),1.3],
+ super:[P({x:100,y:140,t:90,la:[90,90],ra:[90,90],ll:[-90,-90],rl:[-90,-90]}),P({x:100,y:138,t:97,la:[108,108],ra:[108,108],ll:[-100,-100],rl:[-100,-100]}),1.3],
+ bear:[P({x:90,y:100,t:60,la:[36,36],ra:[50,50],ll:[-10,-10],rl:[10,10]}),P({x:104,y:100,t:60,la:[50,50],ra:[36,36],ll:[10,10],rl:[-10,-10]}),.9],
+ crab:[P({x:104,y:138,t:-140,la:[-6,-6],ra:[8,8],ll:[118,0],rl:[130,8]}),P({x:96,y:138,t:-140,la:[8,8],ra:[-6,-6],ll:[130,8],rl:[118,0]}),.9],
+ flam:[P({t:176,la:[-90,-95],ra:[90,95],ll:[-30,60],rl:[0,0]}),P({t:184,la:[-85,-80],ra:[85,80],ll:[-30,60],rl:[0,0]}),1.6],
+ plane:[P({t:92,la:[92,92],ra:[92,92],ll:[-88,-88],rl:[0,0],y:96}),P({t:96,la:[96,96],ra:[96,96],ll:[-84,-84],rl:[0,0],y:96}),1.6],
+ walk:[P({x:96,la:[-90,-90],ra:[90,90],ll:[18,0],rl:[-18,0]}),P({x:104,la:[-90,-90],ra:[90,90],ll:[-18,0],rl:[18,0]}),1],
+ toes:[P({la:[-172,-175],ra:[172,175]}),P({y:90,la:[-175,-178],ra:[175,178]}),1.4],
+ touch:[P({la:[0,0],ra:[0,0],ll:[0,0],rl:[0,0]}),P({t:55,la:[-40,-40],ra:[-40,-40],ll:[0,0],rl:[0,0]}),1.8],
+ quad:[P({la:[-40,-30],ra:[-20,-160],ll:[0,0],rl:[0,-170]}),P({la:[-40,-30],ra:[-20,-160],ll:[0,0],rl:[0,-170],t:178}),1.6],
+ fly:[P({y:134,la:[-20,30],ra:[20,-30],ll:[-80,80],rl:[80,-80]}),P({y:134,la:[-20,30],ra:[20,-30],ll:[-68,68],rl:[68,-68]}),.7],
+ cat:[P({x:85,y:124,t:106,la:[0,0],ra:[0,0],ll:[0,-90],rl:[0,-90]}),P({x:85,y:124,t:120,la:[-4,-4],ra:[-4,-4],ll:[0,-90],rl:[0,-90]}),1.5]};
+const SVLEN={t:38,u:21,f:19,th:25,sh:24};
+function figSvg(pz,col){const r=a=>a*Math.PI/180,pt=(x,y,a,l)=>[x+Math.sin(r(a))*l,y+Math.cos(r(a))*l];
+  const H=[pz.x,pz.y],Sh=pt(H[0],H[1],pz.t,SVLEN.t),Hd=pt(H[0],H[1],pz.t,SVLEN.t+11);
+  const limb=(o,a,l1,l2)=>{const k=pt(o[0],o[1],a[0],l1),e=pt(k[0],k[1],a[1],l2);return `<polyline points="${o.join(',')} ${k.join(',')} ${e.join(',')}"/>`};
+  return `<line x1="10" y1="150" x2="190" y2="150" stroke="#cbd5e1" stroke-width="3"/><g fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><g opacity=".45">${limb(H,pz.ll,SVLEN.th,SVLEN.sh)}${limb(Sh,pz.la,SVLEN.u,SVLEN.f)}</g><line x1="${H[0]}" y1="${H[1]}" x2="${Sh[0]}" y2="${Sh[1]}"/>${limb(H,pz.rl,SVLEN.th,SVLEN.sh)}${limb(Sh,pz.ra,SVLEN.u,SVLEN.f)}</g><circle cx="${Hd[0]}" cy="${Hd[1]}" r="9" fill="${col}"/>`}
+let FIGRAF=0;
+function figStart(key){cancelAnimationFrame(FIGRAF);const el=document.getElementById('fig');if(!el||!ANIM[key])return;const [A,B,sec]=ANIM[key],col='#1d4ed8',t0=performance.now();
+  const mix=(a,b,k)=>typeof a==='number'?a+(b-a)*k:a.map((v,i)=>v+(b[i]-v)*k);
+  const step=now=>{const el2=document.getElementById('fig');if(!el2)return;const k=(1-Math.cos((now-t0)/1000/sec*Math.PI))/2,pz={};for(const n in A)pz[n]=mix(A[n],B[n],k);el2.innerHTML=figSvg(pz,col);FIGRAF=requestAnimationFrame(step)};FIGRAF=requestAnimationFrame(step)}
+function spListN(){const d=new Date().getDay(),t=SPDAG[d],n=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5),A=OEV[t[0]],pk=(arr,i)=>arr[((n+i)%arr.length+arr.length)%arr.length];
+  const sec=AMI()?30:40,hold=AMI()?20:30,o=(x,s,r)=>({n:x[0],x:x[1],a:x[2],s:x[3]?Math.min(s,hold):s,r:r||0}),main=[];
+  for(let i=0;main.length<4&&i<20;i++){const x=pk(i%2?(t[0]==='kondi'?OEV.styrke:OEV.kondi):A,Math.floor(i/2)*3+(i%2?1:0));if(!main.includes(x))main.push(x)}
+  const L=[o(pk(OEV.varm,0),45),o(pk(OEV.varm,1),45)];
+  for(let r=1;r<=3;r++)main.forEach(x=>L.push(o(x,sec,r)));
+  L.push(o(pk(OEV.strak,0),40),o(pk(OEV.strak,2),40));return L}
+function spTotal(L){return Math.round(L.reduce((s,e,i)=>s+e.s+(i<L.length-1?(e.r?20:10):0),0)/60)}
+const SPREST=()=>AMI()?20:20;
+let SPT=null;
+function spDone(){return !!(S.spd||{})[dkey()]}
+function spOpen(){const p=plan(),dn=today().done;return isFree()||p.every(m=>dn[m.id])}
+function spStart(){if(!S.sp||S.sp.day!==dkey()||S.sp.v!==2)S.sp={day:dkey(),v:2,i:0,list:spListN(),tema:SPDAG[new Date().getDay()][1],ph:'ex',left:null};S.sp.run=0;save();V.scr='sport';render()}
+function drawSportHome(){const d=new Date().getDay(),done=spDone(),L=spListN(),wk=[];for(let i=6;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);wk.push((S.spd||{})[dkey(x)]?1:0)}
+  const going=S.sp&&S.sp.v===2&&S.sp.day===dkey()&&S.sp.i>0&&!done,open=spOpen(),uniq=L.filter((e,i)=>L.findIndex(x=>x.n===e.n)===i);
+  app.innerHTML=head()+`<div class="card" style="text-align:center"><div class="qlab">Dagens træning</div><h3 style="margin:6px 0">${esc(SPDAG[d][1])}</h3><p class="muted">Cirka ${spTotal(L)} minutter. Du vælger selv, hvornår på dagen. Du får 15 mønter første gang i dag.</p>${open?`<button class="btn ${done?'alt':''}" data-a="spstart" style="margin-top:12px">${done?'Klaret i dag. Træn igen':going?'Fortsæt træningen':'Start træningen'}</button>`:`<p style="margin-top:12px;font-weight:700">Træningen åbner, når du har lavet dagens lektier.</p><button class="btn alt" data-a="tab" data-v="home" style="margin-top:10px">Til missionerne</button>`}</div>
+  <div class="card"><h3>Øvelserne i dag</h3><p class="muted">Opvarmning, 3 runder med 4 øvelser og til sidst udstrækning. Tryk på en øvelse for at se, hvordan man gør.</p>${uniq.map(e=>`<button class="mis" data-a="spsee" data-v="${esc(e.a)}" style="margin-top:8px"><span class="mid"><b>${esc(e.n)}</b><small>${esc(e.x)}</small></span></button>`).join('')}<div id="seebox"></div></div>
+  <div class="card"><h3>Sidste 7 dage</h3><p style="font-size:24px;letter-spacing:6px;margin-top:6px">${wk.map(x=>x?'●':'○').join('')}</p><p class="muted">${wk.reduce((a,b)=>a+b,0)} af 7 dage med træning.</p></div>
+  <p class="muted">Sport er ikke en del af lektierne. Det er bare godt at bevæge sig hver dag.</p>`}
+function drawSport(){const sp=S.sp,L=sp.list,i=sp.i;cancelAnimationFrame(FIGRAF);
+  if(i>=L.length){app.innerHTML=`<div class="center"><h2>Godt trænet!</h2><p style="margin:10px 0">Du har trænet i cirka ${spTotal(L)} minutter. Det er godt for kroppen og for hjernen.</p><p class="muted">Husk at drikke vand.${spDone()?'':' Du får 15 mønter og 40 XP.'}</p><button class="btn" data-a="spdone">Færdig</button></div>`;return}
+  const rest=sp.ph==='rest',e=rest?L[i+1]||L[i]:L[i],left=sp.left==null?(rest?(L[i].r?20:10):e.s):sp.left,lab=e.r?'Runde '+e.r+' af 3':L.indexOf(e)<2?'Opvarmning':'Udstrækning';
+  app.innerHTML=`<div class="qtop"><button class="x" data-a="spquit" aria-label="Luk">✕</button><div class="prog"><i style="width:${i/L.length*100}%"></i></div><span class="combo">${i+1}/${L.length}</span></div><div class="qbox"><div class="qlab">${rest?'Pause. Næste øvelse':esc(sp.tema)+' · '+lab}</div><div class="q">${esc(e.n)}</div><svg id="fig" viewBox="0 0 200 160" style="width:100%;max-width:300px;display:block;margin:0 auto;background:#fff;border:2px solid var(--ink);border-radius:12px"></svg><p style="font-size:16px;margin-top:10px">${esc(e.x)}</p><div class="big" id="sptime" style="font-size:60px;margin:10px 0;${rest?'color:var(--mu)':''}">${Math.max(0,left)}</div>${sp.run?`<button class="btn alt" data-a="sppause">Pause</button>`:`<button class="btn" data-a="spgo">${i===0&&sp.left==null&&!rest?'Start træningen':'Fortsæt'}</button>`}${rest?'<p class="muted">Træk vejret, og drik lidt vand.</p>':''}<p class="muted" style="margin-top:10px">Stop, hvis noget gør ondt. Lav øvelsen i dit eget tempo.</p></div>`;
+  figStart(e.a)}
+function spTick(){const sp=S.sp,L=sp.list;sp.left--;const t=document.getElementById('sptime');if(t)t.textContent=Math.max(0,sp.left);
+  if(sp.left<=0){beep(true);if(sp.ph==='ex'&&sp.i<L.length-1){sp.ph='rest';sp.left=L[sp.i].r?20:10}else{sp.ph='ex';sp.i++;sp.left=sp.i<L.length?L[sp.i].s:null;if(sp.i>=L.length){clearInterval(SPT);sp.run=0}}save();render()}}
+let SPWL=null;
+function spWake(on){try{if(on&&navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{SPWL=w}).catch(()=>{});else if(!on&&SPWL){SPWL.release().catch(()=>{});SPWL=null}}catch(e){}}
+function spGo(){spWake(true);const sp=S.sp;sp.run=1;if(sp.left==null)sp.left=sp.ph==='rest'?(sp.list[sp.i].r?20:10):sp.list[sp.i].s;render();clearInterval(SPT);SPT=setInterval(spTick,1000)}
 
 /* ---------- RUNDE ---------- */
 function start(id,qs,title,opt){R=Object.assign({id,title,queue:qs,total:qs.filter(q=>q.t!=='info').length,done:0,right:0,combo:0,cur:null,fb:null},opt||{});if(R.boss)R.hearts=3;nextQ()}
@@ -619,6 +699,12 @@ document.addEventListener('click',e=>{
     if(FORGOT){if(cyrb(v.toUpperCase())!==RHASH)return bad('Forkert nulstillingskode.');FORGOT=0;CHOOSE=1;return render()}
     if(CHOOSE){if(v.length<4)return bad('Koden skal være mindst 4 tegn.');S.pin=v;CHOOSE=0;save();UN=1;return render()}
     if(S.pin?v===S.pin:cyrb(v)===PHASH)UN=1;else return bad('Forkert kode.');render()}
+  else if(a==='spgo'){spGo()}
+  else if(a==='sppause'){spWake(false);clearInterval(SPT);S.sp.run=0;save();render()}
+  else if(a==='spsee'){const b=document.getElementById('seebox'),it=document.querySelector('[data-a=spsee][data-v="'+v+'"]');if(b&&it){it.after(b);b.innerHTML='<svg id="fig" viewBox="0 0 200 160" style="width:100%;max-width:300px;display:block;margin:12px auto 0;background:#fff;border:2px solid var(--ink);border-radius:12px"></svg>';figStart(v);b.scrollIntoView({behavior:'smooth',block:'center'})}}
+  else if(a==='spquit'){spWake(false);clearInterval(SPT);cancelAnimationFrame(FIGRAF);S.sp.run=0;save();V.scr=null;V.tab='sport';render()}
+  else if(a==='spstart'){if(!spOpen())return;if(S.sp&&S.sp.day===dkey()&&S.sp.i>=S.sp.list.length)S.sp=null;spStart()}
+  else if(a==='spdone'){spWake(false);const first=!(S.spd||{})[dkey()];S.spd=S.spd||{};S.spd[dkey()]=1;if(first){S.xp+=40;S.coins+=15}S.sp.i=0;save();V.scr=null;V.tab='sport';beep(true);render()}
   else if(a==='msgok'){S.msg=null;save();render()}
   else if(a==='prize'){S.prize=document.getElementById('pz').value.trim();S.pcost=Math.max(0,parseInt(document.getElementById('pc').value)||0);save();beep(true);render()}
   else if(a==='rwin'){const k=+v,r=S.rw[k];if(!r||S.coins<r[0])return;if(WIN!==k){WIN=k;return render()}WIN=-1;S.coins-=r[0];S.won.push({t:r[1],d:dkey()});S.msgw='Godt sparet! Vis far eller mor, at du har hentet: '+r[1].replace(/\s*\(koster penge\)/i,'')+'.';save();beep(true);render()}
