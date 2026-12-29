@@ -252,10 +252,12 @@ function say(t,lang){try{const u=new SpeechSynthesisUtterance(t);u.lang=lang;u.r
 function mcq(s,lab,q,a,wrong,ex,extra){return Object.assign({t:'mcq',s,lab,q,a,opts:shuf([a].concat(wrong)),ex:ex||''},extra||{})}
 function fact(s,lab,row){const p=row.split('|');return mcq(s,lab,p[0],p[1],[p[2],p[3],p[4]],p[5])}
 const MG={gange:'Gange er at lægge det samme tal sammen flere gange. Brug en tabel, du kan, og tæl videre derfra.',gange2:'Del det store tal op i tiere og enere. Gang hver del for sig, og læg dem sammen.',div:'Dele er gange baglæns. Spørg dig selv: Hvilket tal skal jeg gange med for at ramme det store tal?',plus:'Læg sammen ét ciffer ad gangen. Start med enerne, så tierne, så hundrederne. Husk mente.',minus:'Træk fra ét ciffer ad gangen. Start med enerne. Lån fra tallet til venstre, hvis du mangler.',dec:'Læg de hele tal sammen for sig og tiendedelene for sig. 10 tiendedele er 1 hel.',brok:'Find først én del: del tallet med det nederste tal i brøken. Gang så med det øverste tal.',pct:'Procent betyder ud af 100. 50 % er halvdelen. 25 % er en fjerdedel. 10 % er en tiendedel.',areal:'Areal er længde gange bredde. Omkreds er hele vejen rundt om figuren.',afrund:'Kig på cifferet lige til højre for det sted, du runder af til. Er det 5 eller mere, runder du op. Ellers runder du ned.',tid:'1 time er 60 minutter. Gang timerne med 60, og læg minutterne til.',folge:'Find ud af, hvad der sker fra et tal til det næste. Gør det samme én gang til.',lign:'x er det tal, der mangler. Regn baglæns: Plus bliver til minus, og gange bliver til dele.',x10:'Når du ganger med 10, flytter kommaet én plads mod højre. Med 100 flytter det to pladser.',enhed:'Find først ud af, hvor mange små enheder der går på én stor. Gang så.',hier:'Gange og dele kommer altid før plus og minus.',pro:'Procent betyder hundrededele. Lav tallet om, så det er ud af 100.',gns:'Læg alle tallene sammen. Del med, hvor mange tal der er.'};
-const KOK=k=>['gange','div','plus','minus','tekst','halv','folge','tid','afrund','areal'].includes(k);
+/* 29/12: ingen division for Amira (heller ikke halvdele, fjerdedele og hold-opgaver) */
+const UD=['div','halv'],udQ=q=>q&&(UD.includes(q.k)||(q.k==='tekst'&&/deles i hold/.test(q.q||'')));
+const KOK=k=>['gange','plus','minus','tekst','folge','tid','afrund','areal'].includes(k);
 function qMatOne(L,fk){
-  const kinds=['gange','gange','div','plus','minus','tekst','tekst','halv','folge'].concat(L>1?['tid','afrund','areal','div']:[]);
-  const k=fk||pick(kinds);let q,a,ex='',g='';
+  const kinds=['gange','gange','plus','minus','tekst','tekst','folge'].concat(L>1?['tid','afrund','areal']:[]);
+  const k=fk&&!UD.includes(fk)?fk:pick(kinds);let q,a,ex='',g='';
   if(k==='gange'){const x=rnd(2,L>1?12:10),y=rnd(2,10);q=x+' · '+y;a=x*y}
   else if(k==='gange2'){const x=rnd(11,25),y=rnd(3,9);q=x+' · '+y;a=x*y;ex='Del det op: '+(x-x%10)+' · '+y+' plus '+(x%10)+' · '+y+'.'}
   else if(k==='div'){const x=rnd(2,10),y=rnd(2,L>1?12:10);q=(x*y)+' : '+x;a=y;ex='Prøv dig frem i '+x+'-tabellen: '+x+', '+(2*x)+', '+(3*x)+' ... Tæl, hvor mange gange du skal bruge for at ramme '+(x*y)+'.'}
@@ -275,7 +277,7 @@ function qMatOne(L,fk){
   else if(k==='hier'){const x=rnd(2,9),y=rnd(2,9),z=rnd(2,9);if(rnd(0,1)){q=x+' + '+y+' · '+z;a=x+y*z;ex='Gange kommer før plus. Regn '+y+' · '+z+' først.'}else{const z2=rnd(1,Math.min(9,x*y-1));q=x+' · '+y+' − '+z2;a=x*y-z2;ex='Gange kommer før minus.'}}
   else if(k==='pro'){const u=pick([['1/2',50],['1/4',25],['3/4',75],['1/10',10],['1/5',20],['0,5',50],['0,25',25],['0,1',10],['0,75',75]]);q='Hvor mange procent er '+u[0]+'?';a=u[1];ex='Procent betyder hundrededele.'}
   else if(k==='tid'){const h=rnd(1,4),m=pick([10,15,20,30,45]);q='Hvor mange minutter er '+h+(h===1?' time':' timer')+' og '+m+' minutter?';a=h*60+m;ex='1 time er 60 minutter.'}
-  else{const v=rnd(0,4);g=['Du skal finde forskellen. Træk det, du har, fra prisen.','Det samme beløb flere gange. Gang prisen med antal pakker.','Del antal spillere med antal på hvert hold.','I alt betyder, at du skal lægge sammen.','Det samme antal minutter flere dage. Gang minutterne med antal dage.'][v];
+  else{const v=pick([0,1,3,4]);g=['Du skal finde forskellen. Træk det, du har, fra prisen.','Det samme beløb flere gange. Gang prisen med antal pakker.','Del antal spillere med antal på hvert hold.','I alt betyder, at du skal lægge sammen.','Det samme antal minutter flere dage. Gang minutterne med antal dage.'][v];
     if(v===0){const p=L>1?pick([149,249,349,399,499]):pick([45,60,75,90,99]),h=rnd(L>1?40:10,p-(L>1?30:5));q='Et spil koster '+p+' kr. Du har sparet '+h+' kr. Hvor mange kroner mangler du?';a=p-h}
     else if(v===1){const p=L>1?rnd(10,20):rnd(5,15),n=L>1?rnd(2,6):rnd(2,5);q='En pakke fodboldkort koster '+p+' kr. Hvad koster '+n+' pakker?';a=p*n}
     else if(v===2){const k2=rnd(4,7),n=k2*rnd(3,8);q=n+' spillere skal deles i hold med '+k2+' på hvert hold. Hvor mange hold bliver der?';a=n/k2}
@@ -580,7 +582,7 @@ function spGo(){spWake(true);const sp=S.sp;sp.run=1;if(sp.left==null)sp.left=sp.
 function start(id,qs,title,opt){R=Object.assign({id,title,queue:qs,total:qs.filter(q=>q.t!=='info').length,done:0,right:0,combo:0,cur:null,fb:null},opt||{});if(R.boss)R.hearts=3;nextQ()}
 const paused=id=>{const r=(S.rounds||{})[id];return r&&r.day===dkey()?r:null};
 function saveRound(drop){(S.rounds||(S.rounds={}))[R.id]={day:dkey(),id:R.id,title:R.title,queue:(drop?[]:[R.cur]).concat(R.queue),total:R.total,done:R.done,right:R.right,boss:!!R.boss,hearts:R.hearts,miss:R.miss||[],fix:R.fix||0};save()}
-function resume(id){const pz=paused(id);if(!pz)return false;R=Object.assign({},pz,{id,queue:pz.queue.slice(),combo:0,cur:null,fb:null});nextQ();return true}
+function resume(id){const pz=paused(id);if(!pz)return false;R=Object.assign({},pz,{id,queue:pz.queue.map(q=>udQ(q)?Object.assign(qMatOne(S.mlvl),q.retry?{retry:true}:{}):q),combo:0,cur:null,fb:null});nextQ();return true}
 /* Tid til at læse før man kan svare. Stop, hvis der er 3 forkerte i træk. */
 const wc=t=>String(t||'').trim().split(/\s+/).filter(Boolean).length;
 function readMs(q){if(q.t!=='mcq'||window.__fast)return 0;let w=wc(q.q)+(q.s==='ara'?2:wc(q.opts.join(' ')));let ms=Math.min(6000,Math.max(1200,w/2.7*1000));if(q.txt&&R.seenTxt!==q.txt){R.seenTxt=q.txt;ms=Math.min(30000,ms+wc(q.txt)/2.7*1000)}return ms}
@@ -911,7 +913,7 @@ function gKlik(l,b){const x=G&&G.L[G.i];
   else if(l==='gvalg')gSvar(+b.dataset.i===x.r);
   else if(l==='gtal'){const t=b.dataset.i;if(t==='OK'){if(G.v)gSvar(+G.v===x.a)}else{G.v=t==='⌫'?G.v.slice(0,-1):G.v.length<5?G.v+t:G.v;const s=document.querySelector('#gl .gsv');if(s)s.textContent=G.v||'\u00a0'}}}
 /* henter selv den nyeste udgave, også når appen har ligget åben på hjemmeskærmen */
-const UDG=1798376338;let NYV=0;
+const UDG=1798570957;let NYV=0;
 function nyTjek(){if(NYV||!/^https/.test(location.protocol))return;fetch('v.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();let s='';try{s=sessionStorage.getItem('nyv')||''}catch(e){}if(/^\d+$/.test(t)&&+t>UDG&&s!==t){NYV=t;nyHent()}}).catch(()=>{})}
 function nyHent(){if(!NYV||R||V.scr||document.querySelector('#visl,#padl,#gl,#stavh')||/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||''))return;const t=NYV;NYV=0;save();fetch(location.pathname,{cache:'reload'}).then(r=>{if(!r.ok)return;try{sessionStorage.setItem('nyv',t)}catch(e){return}location.reload()}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)nyTjek()});setTimeout(nyTjek,3000);setInterval(()=>{NYV?nyHent():document.hidden||nyTjek()},60000);
