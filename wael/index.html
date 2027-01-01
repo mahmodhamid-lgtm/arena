@@ -686,10 +686,24 @@ function cloudSum(){const p=plan(),dn=today().done,wk=[];
     stats:S.stats,hard:S.hard.slice(0,30),chap:S.chap||0,chapN:STORY.length,chapT:(S.chap||0)<STORY.length?STORY[S.chap||0].t:'',
     book:S.book,page:S.page,total:S.total,books:S.books,
     wr:S.wr.slice(-12).map(w=>({d:w.d,p:w.p,t:w.t})),now:R?R.title||R.id:(V.scr||'')}}
-function cloudPush(){clearTimeout(CT);CT=setTimeout(()=>{try{
-  fetch(DB+'/s.json',{method:'PUT',body:JSON.stringify(cloudSum()),keepalive:true}).catch(()=>{});
-  if(Date.now()-CB>60000){CB=Date.now();const b=Object.assign({},S,{wr:S.wr.map(w=>({d:w.d,p:w.p,t:w.t}))});fetch(DB+'/b.json',{method:'PUT',body:JSON.stringify(b)}).catch(()=>{})}
-}catch(e){}},2500)}
+/* Point må aldrig gå tabt. XP kan kun vokse, så en enhed med gamle data kan kende sig selv og henter det nyeste i stedet for at overskrive. */
+let SYNKR=0;const RET=true;
+const hent=x=>fetch(DB+'/'+x+'.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),læg=(x,d)=>fetch(DB+'/'+x+'.json',{method:'PUT',body:JSON.stringify(d)}).then(r=>{if(!r.ok)throw 0});
+function cloudPush(){clearTimeout(CT);CT=setTimeout(()=>{cloudSync().catch(()=>{})},2500)}
+async function cloudSync(){if(SYNKR)return;SYNKR=1;try{
+  const [cx,cc]=await Promise.all([hent('b/xp'),hent('b/coins')]),kendt=S.sx!=null,min=kendt?S.sx:S.xp;
+  const skyNy=cx!=null&&cx>=min&&(kendt?cx!==S.sx||cc!==S.sc:cx>S.xp);
+  if(skyNy){if(R||V.scr)return;const b=await hent('b');if(R||V.scr||!b||typeof b!=='object'||!(b.xp>=min))return;tagSky(b,kendt?Math.max(0,S.xp-S.sx):0,kendt?S.coins-S.sc:0)}
+  const ud=JSON.parse(JSON.stringify(Object.assign({},S,{wr:S.wr.map(w=>({d:w.d,p:w.p,t:w.t})),sx:null,sc:null}))),x=S.xp,c=S.coins;
+  if(x!==S.sx||c!==S.sc||skyNy||cx!==x||cc!==c||Date.now()-CB>60000){await læg('b',ud);CB=Date.now();S.sx=x;S.sc=c;gemLokalt()}
+  await læg('s',cloudSum());
+  if(S.hd!==dkey()&&x>0){await læg('h/'+new Date().getDay(),ud);S.hd=dkey();gemLokalt()}
+}finally{SYNKR=0}}
+const gemLokalt=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function tagSky(b,dx,dc){const g=S,wr=g.wr||[],dg=g.days||{};S=Object.assign({},g,b);for(const k of ['hard','ho','wr','books','won'])S[k]=b[k]||[];S.own=b.own||[0];S.days=b.days||{};S.stats=b.stats||{};S.rounds=b.rounds||{};
+  for(const d in dg){const a=S.days[d]||(S.days[d]={done:{}});a.done=a.done||{};const o=dg[d].done||{};for(const m in o)a.done[m]=Math.max(a.done[m]||0,o[m])}
+  S.wr=S.wr.map(w=>{const l=wr.find(y=>y.d===w.d&&y.t===w.t&&y.img);return l?Object.assign({},w,{img:l.img}):w});
+  S.xp=(b.xp||0)+dx;S.coins=Math.max(0,(b.coins||0)+dc);S.husk=g.husk;S.ret580=b.ret580;S.hd=g.hd;S.sx=b.xp||0;S.sc=b.coins||0;gemLokalt();render()}
 function cloudCfg(){if(Date.now()-CFGT<20000)return;CFGT=Date.now();
   fetch(DB+'/cfg.json').then(r=>r.json()).then(c=>{if(!c)return;let ch=false;S.cfgs=S.cfgs||{};
     if(c.mlvl&&c.mlvl!==S.mlvl&&c.mlvlId&&!S.cfgs['m'+c.mlvlId]){S.mlvl=c.mlvl;S.kl={};S.ks={};S.cfgs['m'+c.mlvlId]=1;ch=true}
@@ -699,9 +713,8 @@ function cloudCfg(){if(Date.now()-CFGT<20000)return;CFGT=Date.now();
     if(c.free&&c.free.id&&!S.cfgs['f'+c.free.id]){if(c.free.d===dkey())giveFree();S.cfgs['f'+c.free.id]=1;ch=true}
     if(c.msg&&c.msg.id&&!S.cfgs['t'+c.msg.id]){S.msg={t:c.msg.t};S.cfgs['t'+c.msg.id]=1;ch=true}
     if(ch){save();if(!R&&V.scr!=='story'&&V.scr!=='sum')render()}}).catch(()=>{})}
-function cloudRestore(){fetch(DB+'/b.json').then(r=>r.json()).then(b=>{if(b&&typeof b==='object'&&b.xp>S.xp){S=Object.assign(S,b);S.days=S.days||{};S.stats=S.stats||{};S.hard=S.hard||[];S.ho=S.ho||[];S.wr=S.wr||[];S.books=S.books||[];S.won=S.won||[];S.own=S.own||[0];save();render()}}).catch(()=>{})}
 setInterval(()=>{if(!document.hidden){cloudCfg();cloudPush()}},60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){CFGT=0;cloudCfg()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){CFGT=0;cloudSync().catch(()=>{}).then(()=>cloudCfg())}});
 
 
 /* ---------- GODBID EFTER HVER MISSION ---------- */
@@ -1337,7 +1350,7 @@ function gKlik(l,b){const x=G&&G.L[G.i];
   else if(l==='gvalg')gSvar(+b.dataset.i===x.r);
   else if(l==='gtal'){const t=b.dataset.i;if(t==='OK'){if(G.v)gSvar(+G.v===x.a)}else{G.v=t==='⌫'?G.v.slice(0,-1):G.v.length<5?G.v+t:G.v;const s=document.querySelector('#gl .gsv');if(s)s.textContent=G.v||'\u00a0'}}}
 /* henter selv den nyeste udgave, også når appen har ligget åben på hjemmeskærmen */
-const UDG=1798806636;let NYV=0;
+const UDG=1798806920;let NYV=0;
 function nyTjek(){if(NYV||!/^https/.test(location.protocol))return;fetch('v.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();let s='';try{s=sessionStorage.getItem('nyv')||''}catch(e){}if(/^\d+$/.test(t)&&+t>UDG&&s!==t){NYV=t;nyHent()}}).catch(()=>{})}
 function nyHent(){if(!NYV||R||V.scr||document.querySelector('#visl,#padl,#gl,#stavh')||/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||''))return;const t=NYV;NYV=0;save();fetch(location.pathname,{cache:'reload'}).then(r=>{if(!r.ok)return;try{sessionStorage.setItem('nyv',t)}catch(e){return}location.reload()}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)nyTjek()});setTimeout(nyTjek,3000);setInterval(()=>{NYV?nyHent():document.hidden||nyTjek()},60000);
@@ -1605,7 +1618,9 @@ document.addEventListener('click',e=>{
 });
 render();
 
-try{if(FRESH)cloudRestore();cloudCfg();cloudPush()}catch(e){}
+/* 1/1 2027: Waels mønter blev overskrevet af en gammel enhed. Far oplyser 580. Gælder kun én gang */
+if(!S.ret580){S.ret580=1;if(S.coins<580)S.coins=580;gemLokalt();render()}
+cloudSync().catch(()=>{}).then(()=>{if(RET&&!S.ret580){S.ret580=1;if(S.coins<580)S.coins=580;save();render()}cloudCfg()})
 </script>
 </body>
 </html>
