@@ -587,7 +587,7 @@ const qBoss=()=>shuf(qMat(4).concat(qFokus(3),qOrd(3)));
 
 function plan(){
   const d=new Date().getDay(),matDag=[1,2,5].includes(d);
-  const ti=topicInfo();const mat={id:'mat',c:'mat',n:'Matematik',sub:(ti&&ti.m.length?'Ugens emne: '+ti.t+'. ':'')+'15 opgaver'+(matDag?'. Du har matematik i skolen i dag':'. Tryk Vis hjælp, hvis du går i stå'),min:18,k:15};
+  const ti=topicInfo();const mat={id:'mat',c:'mat',n:'Matematik',sub:(ti&&ti.m.length?'Ugens emne: '+ti.t+'. ':'')+'15 opgaver'+'. Tryk Hjælp mig, hvis du går i stå',min:18,k:15};
   const ara={id:'ara',c:'ara',n:'Arabisk',sub:'Lidt hver dag. 6 hurtige med bogstaver',min:4};
   const boss={id:'boss',c:'boss',n:'Boss-kamp',sub:'10 blandede. 3 liv',min:5};
   const skriv={id:'skriv',c:'dan',n:'Skriv selv',sub:'Skriv en lille tekst på mindst '+skrivMin()+' ord',min:WE()?10:7};
@@ -595,7 +595,7 @@ function plan(){
   const ord={id:'ord',c:'laes',n:'Læs og forstå',sub:'En kort tekst med spørgsmål og 4 ord',min:5};
   if(WE())return [mat,ord,ara,{id:'quiz',c:'mix',n:'Mega-quiz',sub:'Historie, natur og geografi',min:5},skriv,d===0?{id:'test',c:'mix',n:'Ugens test',sub:'12 opgaver om det, du har øvet i denne uge',min:6}:boss,laes];
   const dd={1:{id:'sprog',c:'sprog',n:'Byg sætninger',sub:'Find ordet, der mangler, og byg sætninger',min:6},2:{id:'flot',c:'flot',n:'Skriv flottere',sub:'Gode ord, komma og punktum',min:5},3:ord}[d>3?d-3:d];
-  const f={1:['eng','Engelsk','Du har engelsk i skolen i dag'],2:['his','Historie','Du havde historie i skolen i går'],3:['eng','Engelsk','Du har engelsk i skolen i dag'],4:['geo','Geografi','Danmark og verden'],5:['nat','Natur/teknologi','Du har N/T i skolen i dag']}[d];
+  const f={1:['eng','Engelsk','Ord, du skal kunne'],2:['his','Historie','Quiz om gamle dage'],3:['eng','Engelsk','Ord og betydning'],4:['geo','Geografi','Danmark og verden'],5:['nat','Natur/teknologi','Eksperimenter og opfindelser']}[d];
   const hand={id:'hand',c:'stav',n:'Diktat',sub:'Hør sætninger og skriv dem helt rigtigt',min:7};
   return [mat,
     {id:'stav',c:'stav',n:'Ord og stavning',sub:'Stav ord, klap stavelser og lær nye ord',min:7},
@@ -1358,7 +1358,7 @@ function gKlik(l,b){const x=G&&G.L[G.i];
   else if(l==='gvalg')gSvar(+b.dataset.i===x.r);
   else if(l==='gtal'){const t=b.dataset.i;if(t==='OK'){if(G.v)gSvar(+G.v===x.a)}else{G.v=t==='⌫'?G.v.slice(0,-1):G.v.length<5?G.v+t:G.v;const s=document.querySelector('#gl .gsv');if(s)s.textContent=G.v||'\u00a0'}}}
 /* henter selv den nyeste udgave, også når appen har ligget åben på hjemmeskærmen */
-const UDG=1798812808;let NYV=0;
+const UDG=1798813136;let NYV=0;
 function nyTjek(){if(NYV||!/^https/.test(location.protocol))return;fetch('v.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();let s='';try{s=sessionStorage.getItem('nyv')||''}catch(e){}if(/^\d+$/.test(t)&&+t>UDG&&s!==t){NYV=t;nyHent()}}).catch(()=>{})}
 function nyHent(){if(!NYV||R||V.scr||document.querySelector('#visl,#padl,#gl,#stavh')||/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||''))return;const t=NYV;NYV=0;save();fetch(location.pathname,{cache:'reload'}).then(r=>{if(!r.ok)return;try{sessionStorage.setItem('nyv',t)}catch(e){return}location.reload()}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)nyTjek()});setTimeout(nyTjek,3000);setInterval(()=>{NYV?nyHent():document.hidden||nyTjek()},60000);
