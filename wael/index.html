@@ -272,7 +272,7 @@ const AVA=[['7',0,'#0e1116'],['10',100,'#d00000'],['9',100,'#1d4ed8'],['11',200,
 const ava=i=>`<span class="ava" style="background:${AVA[i][2]}">${AVA[i][0]}</span>`;
 const RANKS=[[1,'Rookie'],[3,'Bronze'],[6,'Sølv'],[10,'Guld'],[15,'Platin'],[20,'Diamant'],[30,'Mester'],[40,'Legende']];
 const WE=()=>[0,6].includes(new Date().getDay());
-const laesMin=()=>WE()?20:12,skrivMin=()=>WE()?35:25,recapMin=()=>WE()?12:8;
+const laesMin=()=>WE()?14:10,skrivMin=()=>WE()?35:25,recapMin=()=>WE()?12:8;
 const PACKS=[{m:/ternet\s*ninja/i,total:{'':248},mc:['Hvem giver Aske den ternede ninja?|Onkel Stewart|Papfar Jørn|Sune','Hvor er dukken syet?|I Thailand|I Danmark|I Kina','Hvor gammel bliver Aske på sin fødselsdag?|13 år|11 år|15 år','Hvem er Jørn?|Askes papfar|Askes lærer|Askes onkel','Hvad kæmper Ternet Ninja for?|Retfærdighed|Penge|At blive berømt','Hvem har syet dukken?|Et barn på en legetøjsfabrik|Askes mor|En gammel ninja-mester','Hvad er særligt ved dukken?|Den kan tale og bevæge sig|Den kan flyve|Den er lavet af guld','Hvem er Aske forelsket i?|Jessica|Sirene|Mie'],q:['Beskriv Aske. Hvordan er han som person?','Ternet Ninja vil have retfærdighed. Er hans måde at gøre det på i orden? Hvorfor?','Hvordan er Aske og Ternet Ninja forskellige?','Hvordan er Jørn som papfar? Giv et eksempel fra bogen.','Hvordan har Aske og Sune det med hinanden lige nu?','Hvad gør onkel Stewart sjov eller anderledes?','Bogen har et sjovt sprog. Skriv om noget, du grinede af i dag.','Hvad er Aske nervøs for eller bange for lige nu?','Hvad har Aske lært af Ternet Ninja indtil nu?','Hvem er den onde i historien? Hvad har han gjort?']}];
 const pk0=()=>PACKS.find(x=>x.m.test(S.book));
 const pack=()=>{const p=pk0();return p?p.q:null};
@@ -662,15 +662,307 @@ const qBoss=()=>shuf(qMat(4).concat(qFokus(3),qOrd(3)));
 
 let PLP=null;
 function plan(){if(!PROV)return planD();if(PLP)return PLP;const D=Date,nu=Date.now(),L=[],har=new Set();for(let i=0;i<7;i++){Date=class extends D{constructor(...a){if(a.length)super(...a);else super(nu+i*864e5)}static now(){return nu+i*864e5}};try{planD().forEach(m=>{if(!har.has(m.id)){har.add(m.id);L.push(m)}})}finally{Date=D}}return PLP=L}
+/* Opfinderklubben 2 */
+STORY.push(
+{t:'Kapitel 9: Stormen kommer',x:`Der var gået tre måneder siden opfinderdysten. Bolt stod på sit tæppe på loftet med den nye motor i maven. Nu kunne han bære 3 kilo. Hver lørdag gik han med mormors brød og mælk op ad trappen, og naboerne kom ud på gangen for at se på ham.
+
+Men denne lørdag var anderledes.
+
+"Der er varslet storm," sagde farfar og slukkede for radioen. "En rigtig en. I skal blive indenfor i aften."
+
+Malik kiggede ud ad vinduet. Himlen var gul på en mærkelig måde. Træerne stod helt stille, som om de holdt vejret.
+
+Klokken syv begyndte det. Først kom vinden. Den hev i tagstenene og hylede i skorstenen. Så kom regnen, så hårdt at man ikke kunne se huset på den anden side af gaden.
+
+Klokken otte gik lyset ud.
+
+Det skete på et øjeblik. Lampen, køleskabet og uret på ovnen døde samtidig. Hele gaden blev sort.
+
+"Strømmen er gået," sagde farfar roligt. Han fandt en lommelygte i skuffen. "Et træ er nok væltet ned over en ledning."
+
+Sofie trak sin telefon frem. "Mormor bor på tredje sal," sagde hun. "Hun er helt alene i mørket."
+
+De ringede. Mormor tog den med det samme, men hendes stemme var lille.
+
+"Jeg har det fint," sagde hun. "Jeg kan bare ikke finde mine stearinlys. Og elevatoren virker ikke, så jeg kan ikke komme ned til jer."
+
+Malik hørte noget i hendes stemme, som han ikke havde hørt før. Hun var bange.
+
+"Farfar, vi må gå over til hende," sagde han. "Det er kun to gader væk."
+
+Farfar rystede på hovedet. "Der flyver tagsten rundt derude. Ingen går ud nu. Heller ikke mig."
+
+Malik satte sig på trappen. Han følte sig helt nytteløs. Oppe fra loftet kunne han høre en svag bippen. Det var Bolt. Han var den eneste i huset, der stadig havde strøm.
+
+Malik rejste sig langsomt. En tanke var ved at tage form i hans hoved.
+
+"Sofie," sagde han. "Hvad nu, hvis Bolt kunne hjælpe folk, når alt andet holder op med at virke?"
+
+Sofie så på ham. Så løb hun efter notesbogen.`,q:[['Hvorfor gik lyset ud?','Et træ væltede nok ned over en ledning','Farfar slukkede for strømmen','Bolt brugte al strømmen','Farfar gættede på, at et træ var væltet ned over en ledning.'],['Hvorfor måtte Malik ikke gå over til mormor?','Det var farligt udenfor','Det var for sent om aftenen','Mormor ville være alene','Der fløj tagsten rundt i stormen.'],['Hvordan kunne Malik høre, at mormor var bange?','På hendes stemme','Hun sagde det selv','Hun græd','Hun sagde, at hun havde det fint, men stemmen lød anderledes.'],['Hvad betyder det, at Malik følte sig nytteløs?','Han følte, at han ikke kunne hjælpe','Han var meget træt','Han var sur på farfar','Nytteløs betyder, at man ikke kan gøre noget, der hjælper.']],s:'Hvad skete der i kapitlet, og hvilken idé tror du, Malik har fået? Brug ordet fordi.'},
+{t:'Kapitel 10: Hundrede trin',x:`Næste morgen var stormen væk, men strømmen var det også. Gaden lå fuld af grene og knuste tagsten. Farfar, Malik og Sofie gik over til mormor med varm te i en termokande.
+
+Der var hundrede trin op til hende. Malik talte dem. Halvvejs oppe sad en gammel mand på trappen og pustede. Det var Karl fra fjerde sal. Ved siden af ham stod en dunk med vand.
+
+"Vandet virker ikke deroppe," sagde han. "Pumpen bruger strøm. Så jeg må hente det i kælderen." Han tørrede panden. "Jeg er 84 år. Det er tredje gang, jeg sidder her."
+
+Malik tog dunken. Den var tungere, end han havde troet.
+
+"Hvor meget vejer fem liter vand?" spurgte Sofie.
+
+"Fem kilo," sagde farfar. "En liter vand vejer et kilo. Det er let at huske."
+
+Bolt kunne bære 3 kilo. Det var ikke nok.
+
+Hos mormor satte de sig omkring køkkenbordet. Sofie åbnede notesbogen på en ny side og skrev: Dag 1, igen.
+
+"Vi laver en liste," sagde hun. "Hvad har folk brug for, når strømmen går?"
+
+"Lys," sagde mormor.
+
+"Vand," sagde Malik.
+
+"Nogen, der kommer forbi," sagde farfar.
+
+De blev stille. Det sidste kunne man ikke købe i en butik.
+
+Malik tegnede Bolt på papiret. Han gav ham en lampe på hovedet og en større kurv. Så tegnede han trappen, og der stoppede blyanten.
+
+"Han kan gå på gulvet," sagde han. "Men han falder på trapper. Vi bar ham jo altid op, når han skulle til mormor."
+
+Det var sandt. Alle havde klappet, når Bolt kom ind ad mormors dør. Ingen havde lagt mærke til, at Malik havde slæbt ham op ad trappen først.
+
+"Så har vi snydt lidt," sagde Sofie forsigtigt.
+
+"Vi har ikke snydt," sagde farfar. "Men I har fundet det rigtige problem. Det er mere værd end et flot svar på et forkert spørgsmål."
+
+Malik så på de hundrede trin gennem den åbne dør. De lignede et bjerg.
+
+"Så bygger vi en hund, der kan gå på trapper," sagde han.`,q:[['Hvorfor måtte Karl hente vand i kælderen?','Pumpen brugte strøm og virkede ikke','Hans vandhane var tilstoppet','Han kunne bedst lide koldt vand','Uden strøm kunne pumpen ikke sende vandet op.'],['Hvorfor kunne Bolt ikke bære Karls dunk?','Den vejede mere end 3 kilo','Den var for glat','Bolt var gået i stykker','Fem liter vand vejer fem kilo.'],['Hvilket problem opdagede de med Bolt?','Han kunne ikke gå på trapper','Han kunne ikke lyse','Han var bange for mørke','Malik havde altid båret ham op.'],['Hvad mente farfar med det rigtige problem?','Nu vidste de, hvad de skulle løse','De skulle holde op','De havde snydt alle','Først når man kender problemet, kan man finde en god løsning.']],s:'Hvad har folk brug for, når strømmen går? Forklar, hvorfor Bolt ikke kunne hjælpe endnu.'},
+{t:'Kapitel 11: Seks ben eller hjul',x:`"Hjul er hurtigst," sagde Malik.
+
+"Hjul kan ikke gå på trapper," sagde Sofie.
+
+"Ben kan vælte," sagde Malik.
+
+De havde diskuteret i en time. På gulvet lå tegninger i en stor rodet bunke. Farfar sad i sin stol og lod, som om han læste avis.
+
+Til sidst kastede Sofie blyanten fra sig. "Vi kommer ingen vegne! Du siger nej til alt, jeg foreslår!"
+
+"Det gør du også!"
+
+Der blev stille. Bolt blinkede fra den ene til den anden, som om han så tennis.
+
+Farfar foldede avisen sammen. "I kæmper om, hvem der har ret," sagde han. "Prøv at kæmpe mod problemet i stedet. Hvad skal den nye Bolt kunne? Ikke hvordan. Kun hvad."
+
+De skrev tre ting ned. Han skulle kunne komme op ad et trin på 18 centimeter. Han måtte ikke vælte. Og han skulle kunne bære 5 kilo.
+
+"Lad os måle i stedet for at gætte," sagde Sofie.
+
+De byggede to små modeller af pap og træpinde. Maliks model havde store hjul. Sofies havde seks korte ben. En trappe lavede de af bøger.
+
+Maliks model kørte fint hen over gulvet. Men da den nåede den første bog, stod den bare og spandt. Hjulet var for lille til at komme over kanten.
+
+Sofies model satte et ben op på bogen. Så et til. Den var langsom, men den kom op. På det tredje trin væltede den baglæns og landede på ryggen med alle benene i vejret.
+
+Malik havde lyst til at sige: Der kan du se. Men han gjorde det ikke. Han samlede modellen op og kiggede på den.
+
+"Den vælter, fordi vægten sidder bagest," sagde han. "Hvis vi flytter batteriet frem, så holder den balancen."
+
+Sofie smilede for første gang den dag. "Det kaldes et tyngdepunkt," sagde farfar bag avisen.
+
+De flyttede batteriet. Modellen gik op ad alle fem bøger. Ikke hurtigt. Men uden at vælte.
+
+Malik skrev i notesbogen: Dag 6. Sofies ben og min vægt. Ingen af os havde ret alene.`,q:[['Hvad var det, farfar fik dem til at gøre?','Skrive ned, hvad Bolt skulle kunne','Vælge Maliks idé','Købe en færdig robot','Han sagde: Ikke hvordan. Kun hvad.'],['Hvorfor kunne Maliks model ikke klare trappen?','Hjulet var for lille til kanten','Batteriet var fladt','Den var lavet af træ','Den stod bare og spandt ved den første bog.'],['Hvorfor væltede Sofies model?','Vægten sad bagest','Den havde for mange ben','Trappen var glat','Da de flyttede batteriet frem, holdt den balancen.'],['Hvad betyder "Ingen af os havde ret alene"?','De havde brug for begge idéer','De tog begge fejl','De burde have spurgt Viktor','Sofies ben og Maliks idé om vægten virkede sammen.']],s:'Forklar med dine egne ord, hvad et tyngdepunkt er, og hvorfor det var vigtigt for modellen.'},
+{t:'Kapitel 12: En uventet hjælper',x:`De havde brug for seks små motorer. De havde 140 kroner. En motor kostede 60.
+
+"Seks gange 60," sagde Malik. "Det er 360 kroner. Vi mangler 220."
+
+De tømte sparegrisen. De afleverede pantflasker. De fik 35 kroner for at feje blade hos Karl. Det var ikke nok.
+
+Mandag i frikvarteret stod Viktor ved cykelskuret. Han var alene, og det plejede han ikke at være. Siden dysten havde de andre drillet ham med robotten, der kørte tre centimeter.
+
+"Jeg har hørt, I bygger noget nyt," sagde han.
+
+Malik blev forsigtig. Sidst havde Viktor kopieret deres idé. "Måske," sagde han.
+
+Viktor sparkede til en sten. "Jeg har otte små motorer. Fra min drone. Den styrtede ned i stormen." Han så væk. "I kan få dem."
+
+"Hvad vil du have for dem?" spurgte Sofie.
+
+"Ikke noget." Han tøvede. "Eller jo. Jeg vil gerne være med. Jeg er god til at lodde. Men jeg ved ikke, hvorfor mine ting aldrig virker til sidst."
+
+Malik og Sofie så på hinanden. Inde i Malik sagde en stemme, at Viktor ikke fortjente det. Han huskede, hvor vred han havde været.
+
+Men han huskede også noget andet. Han huskede, hvordan Viktor var blevet rød i hovedet foran hele skolen. Og at ingen havde hjulpet ham.
+
+"Skriver du ned, når noget går galt?" spurgte Malik.
+
+"Nej," sagde Viktor. "Det er jo pinligt."
+
+"Det er det vigtigste af det hele," sagde Malik og rakte ham notesbogen. "Her. Side 12. Der brændte vi en sikring af. Side 15, der gik Bolt ind i væggen."
+
+Viktor bladrede. Så begyndte han at grine. Ikke ondt. Lettet.
+
+Den eftermiddag sad de tre på loftet. Viktor loddede, så små røgskyer steg op fra bordet. Hans samlinger var pæne og blanke, meget pænere end Maliks.
+
+"Hvor har du lært det?" spurgte farfar.
+
+"Af min mor," sagde Viktor. "Hun reparerer høreapparater."
+
+Farfar nikkede. "Så er I en klub nu," sagde han.`,q:[['Hvor mange penge manglede de til seks motorer?','220 kroner','360 kroner','60 kroner','De skulle bruge 360 og havde 140.'],['Hvorfor var Malik forsigtig over for Viktor?','Viktor havde kopieret deres idé før','Viktor var ældre','Viktor skyldte ham penge','Det skete op til opfinderdysten.'],['Hvad fik Malik til at ændre mening?','Han huskede, at ingen havde hjulpet Viktor','Farfar sagde, at han skulle','Viktor betalte ham','Han kunne sætte sig ind i, hvordan Viktor havde det.'],['Hvorfor grinede Viktor lettet?','Han så, at andre også laver fejl','Notesbogen var fuld af vittigheder','Han ville drille dem','Han troede, at det kun var ham, det gik galt for.']],s:'Gjorde Malik det rigtige, da han lod Viktor være med? Forklar hvorfor eller hvorfor ikke.'},
+{t:'Kapitel 13: Solen på taget',x:`Bolt 2 havde seks ben, seks motorer og en lampe på hovedet. Han kunne gå op ad trapper. Han kunne bære 5 kilo. Der var bare ét problem.
+
+Efter 12 minutter gik han i stå.
+
+"Seks motorer bruger meget mere strøm end én," sagde Viktor. Han målte på batteriet. "Det er helt tomt."
+
+"Så lader vi ham op," sagde Malik.
+
+Sofie rystede på hovedet. "Med hvad? Han skal jo hjælpe, når strømmen er gået."
+
+Det var så indlysende, at de alle tre stønnede.
+
+De gik ned i haven for at tænke. Solen skinnede på farfars gamle drivhus. Malik lagde hånden på ruden. Den var varm.
+
+"Solen går aldrig ud, når der er strømafbrydelse," sagde han langsomt.
+
+Farfar hentede en plade på størrelse med et skærebræt. Den var blank og mørkeblå. "Et solpanel," sagde han. "Det laver lys om til strøm. Jeg brugte det engang på en båd."
+
+De satte panelet på Bolts ryg. Det passede næsten. Så stillede de ham ud i solen og ventede.
+
+Efter en time kunne Bolt gå i 4 minutter.
+
+"Så skal han bruge tre timer for at gå i 12 minutter," regnede Viktor ud. "Det er for langsomt."
+
+De prøvede at pudse panelet. Det hjalp lidt. De prøvede at vende Bolt, så panelet pegede lige mod solen. Det hjalp meget. Nu fik han 7 minutter på en time.
+
+"Vinklen betyder noget," skrev Sofie.
+
+Men det var Malik, der fandt på det bedste. Han lå i græsset og så på mormors vasketøj, der hang helt stille.
+
+"Hvorfor skal panelet sidde på Bolt?" spurgte han. "Han går jo rundt inde på trappen, hvor der er mørkt. Hvad hvis panelet altid ligger på taget og lader et ekstra batteri op? Hver eneste dag. Så er det klar, når strømmen går."
+
+Der blev helt stille. Så sprang Viktor op.
+
+"Og så skifter vi bare batteriet!" råbte han. "Det tager ti sekunder!"
+
+Farfar kløede sig i skægget. "Nogle gange," sagde han, "er den bedste forbedring at tage noget væk."`,q:[['Hvorfor gik Bolt 2 i stå efter 12 minutter?','Seks motorer brugte meget strøm','Han var for tung til trappen','Solen skinnede på ham','Batteriet blev hurtigt tomt.'],['Bolt gik 7 minutter efter en time i solen. Hvad havde de gjort?','Vendt panelet lige mod solen','Købt et nyt batteri','Fjernet lampen','Vinklen mod solen betød meget.'],['Hvad var Maliks gode idé?','At lade et ekstra batteri op på taget','At gå langsommere','At lade Bolt op i stikkontakten','Så er der altid et fyldt batteri klar.'],['Hvad mente farfar med at tage noget væk?','Bolt blev bedre uden panelet på ryggen','Bolt skulle have færre ben','De skulle stoppe med at bygge','Panelet gjorde mere gavn på taget.']],s:'Forklar, hvordan solpanelet og det ekstra batteri virker sammen. Hvorfor er det smart, når strømmen går?'},
+{t:'Kapitel 14: Testen, der gik galt',x:`Lørdag skulle Bolt 2 prøves på mormors trappe. Alle hundrede trin. Karl sad klar på fjerde sal med kaffe, og mormor havde bagt boller.
+
+"Burde vi ikke prøve på en kort trappe først?" spurgte Sofie.
+
+"Vi har prøvet på bøger," sagde Malik utålmodigt. "Det går fint. Alle venter på os."
+
+Viktor sagde ikke noget. Han bladrede i notesbogen, og han så ud, som om han ville sige noget alligevel.
+
+Malik trykkede på start.
+
+Bolt gik. Trin for trin. Hans små fødder klikkede mod stenen, og lampen kastede et rundt lys på væggen. Folk stak hovedet ud ad dørene. Nogen begyndte at klappe.
+
+På trin 38 satte Bolt foden på noget blankt. Det var en lille vandpyt fra en våd paraply.
+
+Foden gled.
+
+Det gik meget hurtigt. Bolt vippede bagover, ramte trappen og rullede. Klonk, klonk, klonk, hele vejen ned til anden sal. Vandflasken i kurven sprang, og vandet løb ned ad trinene. Så lå han stille. Lampen blinkede to gange og gik ud.
+
+Ingen klappede mere.
+
+Malik løb ned. Et ben var knækket helt af. Han satte sig på trinet med Bolt i skødet og kunne mærke, at hans øjne blev våde.
+
+"Det er min skyld," sagde han. "Sofie spurgte. Jeg hørte ikke efter, fordi jeg ville vise ham frem."
+
+Sofie satte sig ved siden af ham. Hun sagde ikke, at hun havde ret. Hun lagde bare en hånd på hans skulder.
+
+Viktor kom ned til dem. "Jeg skulle have sagt noget," sagde han stille. "Jeg så det på side 31. Vi har aldrig testet på vådt gulv. Jeg troede, at I ville synes, det var dumt."
+
+Malik tørrede øjnene. Han tog notesbogen og skrev med store bogstaver: Dag 20. Bolt faldt. Ikke fordi vi manglede viden. Fordi vi ikke lyttede til hinanden.
+
+Mormor kom ned ad trappen med et fad boller. Hun så på dem alle tre.
+
+"Nå," sagde hun. "Skal vi så spise, eller skal vi reparere?"
+
+"Begge dele," sagde Sofie.`,q:[['Hvad fik Bolt til at falde?','Han gled i en vandpyt','Batteriet løb tør','Et barn skubbede ham','Vandet kom fra en våd paraply.'],['Hvorfor ville Malik ikke prøve på en kort trappe først?','Han havde travlt med at vise Bolt frem','Der var ingen kort trappe','Sofie sagde nej','Han sagde det selv bagefter.'],['Hvorfor havde Viktor ikke sagt noget?','Han var bange for, at det lød dumt','Han ville have, at Bolt faldt','Han sov','Han havde set det i notesbogen, men turde ikke sige det.'],['Hvad lærte de af faldet?','At de skal lytte til hinanden','At trapper er farlige','At Bolt aldrig kan virke','Malik skrev det i notesbogen.']],s:'Hvad ville du have sagt til Malik, hvis du havde været Sofie eller Viktor? Forklar hvorfor.'},
+{t:'Kapitel 15: Sokker og sugekopper',x:`"Hvad gør mennesker, når de er bange for at glide?" spurgte Sofie.
+
+"Tager andre sko på," sagde Viktor.
+
+Det blev starten på den mærkeligste uge på loftet. De prøvede alt, hvad de kunne finde. De limede sandpapir under Bolts fødder. Det virkede på tørt gulv, men blev slimet, når det blev vådt. De prøvede sugekopper. De sad så godt fast, at Bolt ikke kunne løfte benet igen. Han stod bare og brummede surt.
+
+De prøvede endda med mormors gamle uldsokker. Bolt gled hele vejen hen over gulvet og ind under sofaen. De grinede, til de fik ondt i maven.
+
+Hver gang skrev de ned. Hvad prøvede vi? Hvad skete der? Hvad gør vi nu?
+
+Torsdag kom Malik hjem med en flad cykel. Mens han lappede slangen, så han på dækket. Der var riller i gummiet på kryds og tværs.
+
+"Farfar, hvorfor er der riller i et dæk?"
+
+"Så vandet har et sted at løbe hen," sagde farfar. "Ellers ligger det som en hinde mellem dækket og vejen, og så glider du."
+
+Malik stirrede på dækket. Så stirrede han på den gamle slange i sin hånd.
+
+Ti minutter senere klippede de seks små stykker ud af et slidt cykeldæk og satte dem fast under Bolts fødder.
+
+Denne gang var de grundige. De hældte vand på en enkelt trappe. Bolt gik op. De hældte sæbe i vandet. Bolt gik op, men langsomt. De prøvede ti gange på kort trappe, og først da alle tre var enige, gik de videre til en længere.
+
+"Hvad hvis en fod alligevel glider?" spurgte Viktor. Han sagde det højt med det samme denne gang.
+
+Malik tænkte. "Så skal han kunne mærke det. Og stoppe."
+
+De byggede en lille sensor ind i kroppen, der kunne mærke, hvis Bolt begyndte at vippe. Så satte han sig ned og bippede i stedet for at falde.
+
+Sofie skubbede til ham. Bolt satte sig. Bip, bip.
+
+"Han passer på sig selv," sagde hun tilfreds.
+
+Den aften skrev Viktor for første gang selv i notesbogen: Dag 27. Elleve forsøg gik galt. Nummer tolv holdt. Jeg er ikke pinligt berørt.`,q:[['Hvorfor dur sugekopperne ikke?','De sad for godt fast','De var for dyre','De gled på vådt gulv','Bolt kunne ikke løfte benet igen.'],['Hvad er rillerne i et cykeldæk gode til?','Vandet kan løbe væk','De gør dækket lettere','De laver mindre larm','Ellers ligger vandet som en hinde, og så glider man.'],['Hvad gjorde de anderledes i testen denne gang?','De begyndte med en kort trappe','De inviterede alle naboerne','De sprang testen over','De gik først videre, da alle var enige.'],['Hvad viser det, at Viktor spurgte med det samme?','Han turde sige sin mening','Han ville stoppe','Han var sur på Malik','Sidst holdt han det for sig selv.']],s:'Hvad prøvede de, før det lykkedes? Forklar, hvorfor cykeldækket virkede bedst.'},
+{t:'Kapitel 16: Lyset i mørket',x:`Det skete en onsdag i november. Klokken var halv seks, og det var allerede mørkt. Så slukkede alt på én gang.
+
+Denne gang var det ikke en storm. En gravemaskine havde ramt et kabel. Men mørket var det samme.
+
+Malik, Sofie og Viktor så på hinanden. Ingen sagde noget. Viktor løb op på taget efter batteriet. Det var varmt og fuldt ladet. Sofie satte det i. Klik. Det tog ti sekunder.
+
+Bolts lampe tændte.
+
+Farfar gik med dem over til mormors opgang. Nede ved døren stod Karl og kiggede op ad de sorte trapper.
+
+"Jeg venter bare hernede," sagde han. "Jeg kan ikke se trinene."
+
+"Du kan gå bag Bolt," sagde Malik.
+
+Bolt satte foden på det første trin. Lyset faldt roligt på stenen foran ham. Bag ham gik Karl med hånden på gelænderet. Bag Karl gik en mor med en baby. Så kom der flere. En hel række af mennesker fulgte den lille hund med lampen, trin for trin.
+
+På trin 38 holdt Malik vejret. Der lå vand igen. Nogen havde tabt en flaske.
+
+Bolt satte foden ned. Den blev stående. Han gik videre.
+
+På tredje sal stod mormor i døren. Hun havde taget sin pæne cardigan på. I Bolts kurv lå der fem liter vand, seks stearinlys og en pose boller.
+
+"Jeg er slet ikke bange i dag," sagde hun og klappede ham på hovedet.
+
+De gik turen fire gange den aften. Da batteriet blev svagt, skiftede de det med det gamle. Klokken ti kom strømmen igen. Alle lamperne på gangen tændte, og folk blinkede mod lyset.
+
+Ingen gik ind til sig selv. De blev stående på trappen med boller i hænderne og snakkede. Karl opdagede, at moren med babyen hed Nour, og at hun spillede skak ligesom ham. De havde boet i samme opgang i to år uden at vide det.
+
+Malik huskede listen fra mormors køkkenbord. Lys. Vand. Nogen, der kommer forbi.
+
+Bolt havde klaret de to første. Det sidste havde de alle sammen gjort.
+
+Den aften skrev de i notesbogen sammen, et stykke hver. Farfar fik den sidste linje.
+
+Dag 61. I begyndte med at bygge en maskine. I endte med at bygge en opgang.`,q:[['Hvorfor gik strømmen denne gang?','En gravemaskine ramte et kabel','Der var storm igen','Bolt brugte for meget strøm','Det var ikke en storm denne gang.'],['Hvorfor holdt Malik vejret på trin 38?','Det var der, Bolt var faldet før','Han var forpustet','Der lugtede grimt','Der lå vand igen, ligesom sidst.'],['Hvad fandt Karl og Nour ud af?','At de begge spillede skak','At de var i familie','At de kendte Viktor','De havde boet i samme opgang i to år.'],['Hvad mente farfar med "I endte med at bygge en opgang"?','De fik naboerne til at lære hinanden at kende','De byggede et nyt hus','De lavede trappen om','Det vigtigste var, at folk kom hinanden ved.']],s:'Hvad er historiens vigtigste budskab? Skriv mindst fire sætninger, og giv et eksempel fra historien.'}
+);
+/* De nye kapitler (fra 9) deles med egen bog: mandag, onsdag, fredag og søndag er kapitel */
+const kapDag=()=>(S.chap||0)<STORY.length&&((S.chap||0)<8||PROV||[0,1,3,5].includes(new Date().getDay()));
 function planD(){
   const d=new Date().getDay(),matDag=[1,2,5].includes(d);
-  const ti=topicInfo();const mat={id:'mat',c:'mat',n:'Matematik',sub:(ti&&ti.m.length?'Ugens emne: '+ti.t+'. ':'')+'15 opgaver'+'. Tryk Hjælp mig, hvis du går i stå',min:18,k:15};
+  const ti=topicInfo();const mat={id:'mat',c:'mat',n:'Matematik',sub:(ti&&ti.m.length?'Ugens emne: '+ti.t+'. ':'')+'12 opgaver. Tryk Hjælp mig, hvis du går i stå',min:15,k:12};
   const ara={id:'ara',c:'ara',n:'Arabisk',sub:'Lidt hver dag. 6 hurtige med bogstaver',min:4};
   const boss={id:'boss',c:'boss',n:'Boss-kamp',sub:'10 blandede. 3 liv',min:5};
   const skriv={id:'skriv',c:'dan',n:'Skriv selv',sub:'Skriv en lille tekst på mindst '+skrivMin()+' ord',min:WE()?10:7};
-  const laes=(S.chap||0)<STORY.length?{id:'laes',c:'dan',n:'Læs dagens kapitel',sub:'Opfinderklubben. '+STORY[S.chap||0].t.split(':')[0]+'. Bagefter spørgsmål',min:WE()?18:15}:{id:'laes',c:'dan',n:'Læs i din bog',sub:'Inden du skal sove. '+laesMin()+' minutter og '+(WE()?3:2)+' spørgsmål',min:WE()?24:16};
-  const ord={id:'ord',c:'laes',n:'Læs og forstå',sub:'En kort tekst med spørgsmål og 4 ord',min:5};
-  if(WE())return [mat,ord,ara,{id:'quiz',c:'mix',n:'Mega-quiz',sub:'Historie, natur og geografi',min:5},skriv,d===0?{id:'test',c:'mix',n:'Ugens test',sub:'12 opgaver om det, du har øvet i denne uge',min:6}:boss,laes];
+  const laes=kapDag()?{id:'laes',c:'dan',n:'Læs dagens kapitel',sub:'Opfinderklubben. '+STORY[S.chap||0].t.split(':')[0]+'. Bagefter spørgsmål',min:WE()?15:13}:{id:'laes',c:'dan',n:'Læs i din bog',sub:'Inden du skal sove. '+laesMin()+' minutter og '+(WE()?3:2)+' spørgsmål',min:WE()?17:13};
+  const ord={id:'ord',c:'laes',n:'Læs og forstå',sub:'En kort tekst. Fortæl om den med dine egne ord',min:8};
+  if(d===6)return [mat,ord,ara,{id:'quiz',c:'mix',n:'Mega-quiz',sub:'Historie, natur og geografi',min:5},boss,laes];
+  if(d===0)return [mat,ord,ara,skriv,{id:'test',c:'mix',n:'Ugens test',sub:'12 opgaver om det, du har øvet i denne uge',min:6},laes];
   const dd={1:{id:'sprog',c:'sprog',n:'Byg sætninger',sub:'Find ordet, der mangler, og byg sætninger',min:6},2:{id:'flot',c:'flot',n:'Skriv flottere',sub:'Gode ord, komma og punktum',min:5},3:ord}[d===4?3:d>3?d-3:d];
   const f={1:['eng','Engelsk','Ord, du skal kunne'],2:['his','Historie','Quiz om gamle dage'],3:['eng','Engelsk','Ord og betydning'],4:['geo','Geografi','Danmark og verden'],5:['nat','Natur/teknologi','Eksperimenter og opfindelser']}[d];
   const hand={id:'hand',c:'stav',n:'Diktat',sub:'Hør sætninger og skriv dem helt rigtigt',min:7};
@@ -679,8 +971,7 @@ function planD(){
     dd,
     [1,3,5].includes(d)?hand:skriv,
     ara,
-    {id:'fag',c:f[0],fk:f[0],n:f[1],sub:f[2],min:5},
-    boss,laes];
+    {id:'fag',c:f[0],fk:f[0],n:f[1],sub:f[2],min:5}].concat(d===5?[boss,laes]:[laes]).filter(m=>!(d===5&&m.id==='stav'));
 }
 
 /* ---------- VISNING ---------- */
@@ -710,8 +1001,8 @@ const huskTid=()=>`<div style="display:grid;grid-template-columns:repeat(4,1fr);
 const huskKort=()=>`<div class="card"><h3>Få en påmindelse hver dag</h3><p>Vælg et tidspunkt. Tryk så på Tilføj. Din telefon eller iPad siger til hver dag.</p>${huskTid()}<button class="btn alt" data-a="huskok" style="margin-top:12px">Jeg har gjort det</button></div>`;
 function drawHome(){
   const p=plan(),dn=today().done,cnt=p.filter(m=>dn[m.id]).length,left=p.filter(m=>!dn[m.id]).reduce((s,m)=>s+m.min,0),now=new Date();
-  const others=p.filter(m=>m.id!=='boss'&&dn[m.id]).length,lockN=PROV?0:Math.min(5,p.length-1);
-  app.innerHTML=head()+(S.msg?`<div class="fb ok" data-a="msgok" style="cursor:pointer"><b>Besked fra far</b>${esc(S.msg.t)}<br><small>Tryk for at lukke</small></div>`:'')+(isFree()?`<div class="fb ok"><b>Fridag i dag</b>Dine dage i træk er gemt. Du må gerne lave missioner, hvis du har lyst.</div>`:'')+(topicInfo()?`<div class="card"><div class="qlab">Ugens emne i skolen</div><p style="margin-top:4px;font-weight:700">${esc(topicInfo().t)}</p></div>`:'')+`<div class="hero"><div class="day">${DAGE[now.getDay()]}</div><div class="cnt">${cnt}/${p.length}</div><h1>${cnt===p.length?(sjSkal().length?'Næsten færdig':'Dagen er klaret'):'Hej '+esc(S.name)}</h1><p>${cnt===p.length?(sjSkal().length?'Du mangler kun en stjerne-runde.':isFree()||spDone()?'Stærkt gået. Kom igen i morgen.':'Stærkt gået.'):'Cirka '+left+' minutter tilbage i dag.'}</p><div class="segs">${p.map(m=>`<i class="${dn[m.id]?'on':''}"></i>`).join('')}</div></div>${naeste()}${S.xp===0?'<div class="card"><h3>Sådan gør du</h3><ol class="steps"><li>Tryk Start på en mission.</li><li>Lav opgaverne. Du får point for rigtige svar.</li><li>Lav alle missioner hver dag.</li></ol></div>':''}<div class="sec">Dagens missioner</div><p class="muted" style="margin:-4px 0 0">Tag dig god tid. Flere stjerner giver flere mønter og flere hjernespil.</p><div class="list">`+
+  const others=p.filter(m=>m.id!=='boss'&&dn[m.id]).length,lockN=PROV?0:Math.min(5,p.length-2);
+  app.innerHTML=head()+(S.msg?`<div class="fb ok" data-a="msgok" style="cursor:pointer"><b>Besked fra far</b>${esc(S.msg.t)}<br><small>Tryk for at lukke</small></div>`:'')+(isFree()?`<div class="fb ok"><b>Fridag i dag</b>Dine dage i træk er gemt. Du må gerne lave missioner, hvis du har lyst.</div>`:'')+(topicInfo()?`<div class="card"><div class="qlab">Ugens emne i skolen</div><p style="margin-top:4px;font-weight:700">${esc(topicInfo().t)}</p></div>`:'')+`<div class="hero"><div class="day">${DAGE[now.getDay()]}</div><div class="cnt">${cnt}/${p.length}</div><h1>${cnt===p.length?(sjSkal().length?'Næsten færdig':'Dagen er klaret'):'Hej '+esc(S.name)}</h1><p>${cnt===p.length?(sjSkal().length?'Du mangler kun en stjerne-runde.':isFree()||spDone()?'Stærkt gået. Kom igen i morgen.':'Stærkt gået.'):'Cirka '+left+' minutter tilbage i dag. Du må gerne holde en pause undervejs.'}</p><div class="segs">${p.map(m=>`<i class="${dn[m.id]?'on':''}"></i>`).join('')}</div></div>${naeste()}${S.xp===0?'<div class="card"><h3>Sådan gør du</h3><ol class="steps"><li>Tryk Start på en mission.</li><li>Lav opgaverne. Du får point for rigtige svar.</li><li>Lav alle missioner hver dag.</li></ol></div>':''}<div class="sec">Dagens missioner. Højst 1 time</div><p class="muted" style="margin:-4px 0 0">Tag dig god tid. Flere stjerner giver flere mønter og flere hjernespil.</p><div class="list">`+
   p.map((m,i)=>{const lock=m.id==='boss'&&others<lockN,st=dn[m.id];return `<button class="mis ${lock?'lock':''}" data-a="mis" data-v="${m.id}" ${lock?'disabled':''}><span class="no" style="background:${SUBJ[m.c][1]}">${i+1}</span><span class="mid"><b>${m.n}</b><small>${lock?'Klar '+lockN+' missioner først':st&&sjAf(m.id)?'Tryk her, og hent en stjerne mere':paused(m.id)?'På pause. Du er nået til '+paused(m.id).done+' af '+paused(m.id).total:m.sub}</small></span>${st?`<span class="st">${'★'.repeat(st)}</span>`:lock?'':`<span class="go">${paused(m.id)?'Fortsæt':'Start'}</span>`}</button>`}).join('')+'</div>'+nivHtml()+(S.husk?'':huskKort());
 }
 let GSHOW=0;
@@ -1460,7 +1751,7 @@ function gKlik(l,b){const x=G&&G.L[G.i];
   else if(l==='gvalg')gSvar(+b.dataset.i===x.r);
   else if(l==='gtal'){const t=b.dataset.i;if(t==='OK'){if(G.v)gSvar(+G.v===x.a)}else{G.v=t==='⌫'?G.v.slice(0,-1):G.v.length<5?G.v+t:G.v;const s=document.querySelector('#gl .gsv');if(s)s.textContent=G.v||'\u00a0'}}}
 /* henter selv den nyeste udgave, også når appen har ligget åben på hjemmeskærmen */
-const UDG=1798822306;let NYV=0;
+const UDG=1798824569;let NYV=0;
 function nyTjek(){if(PROV||NYV||!/^https/.test(location.protocol))return;fetch('v.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();let s='';try{s=sessionStorage.getItem('nyv')||''}catch(e){}if(/^\d+$/.test(t)&&+t>UDG&&s!==t){NYV=t;nyHent()}}).catch(()=>{})}
 function nyHent(){if(!NYV||R||V.scr||document.querySelector('#visl,#padl,#gl,#stavh')||/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||''))return;const t=NYV;NYV=0;save();fetch(location.pathname,{cache:'reload'}).then(r=>{if(!r.ok)return;try{sessionStorage.setItem('nyv',t)}catch(e){return}location.reload()}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)nyTjek()});setTimeout(nyTjek,3000);setInterval(()=>{NYV?nyHent():document.hidden||nyTjek()},60000);
@@ -1718,11 +2009,11 @@ function shrink(f){return new Promise((ok,no)=>{const r=new FileReader();r.onerr
 /* ---------- KLIK ---------- */
 function mission(id){
   const m=plan().find(x=>x.id===id);
-  if(id==='laes'){if((S.chap||0)<STORY.length){if(S.sum&&S.sum.day===dkey()&&S.sum.ch===S.chap){V.scr='sum';return render()}if(resume('laes'))return;V.scr='story';return render()}V.scr='read';return render()}
+  if(id==='laes'){if(kapDag()){if(S.sum&&S.sum.day===dkey()&&S.sum.ch===S.chap){V.scr='sum';return render()}if(resume('laes'))return;V.scr='story';return render()}V.scr='read';return render()}
   if(id==='skriv'){WTRY=0;if(!S.wd||S.wd.day!==dkey())S.wd={day:dkey(),p:pick(SKRIV),t:''};PROMPT=S.wd.p;save();V.scr='write';return render()}
   if(id==='hand'){if(resume('hand'))return;PEND={t:'Diktat',w:HVORFOR.hand,s:['Tryk på Hør sætningen. Lyt godt efter.','Skriv sætningen præcis, som du hørte den.','Husk stort bogstav først, komma og punktum til sidst.'],f:()=>start('hand',fbHent(2,['copy']).concat(lærer('hand',qDikt(5).concat(qStav(3)))),'Diktat')};V.scr='intro';return render()}
   if(resume(id))return;
-  const mk=()=>id==='stav'?qStav(6).concat(qPar(3),qStvl(3),qOrd(3),topicDan()):id==='ara'?qAra(6):id==='ord'?(L=>L.concat({t:'info',eg:1,lab:'Med dine egne ord',txt:L[0].txt}))(qTxt()).concat(qOrd(4),qMorf(2),qUdtr(1),WE()?topicDan():[]):id==='quiz'?qMix():id==='flot'?qFlot().concat(qSyn6(2),qUdtr(1)):id==='mat'?withEx(qMat(m.k,true)):id==='test'?qTest():id==='sprog'?shuf(qGap(6).concat(qMorf(2))).concat(qOrden(2),qCopy(1)):id==='fag'?qFag(m.fk,10):qBoss();
+  const mk=()=>id==='stav'?qStav(6).concat(qPar(3),qStvl(3),qOrd(3),topicDan()):id==='ara'?qAra(6):id==='ord'?(L=>L.concat({t:'info',eg:1,lab:'Med dine egne ord',txt:L[0].txt}))(qTxt()).concat(qOrd(3),qMorf(1),qUdtr(1)):id==='quiz'?qMix():id==='flot'?qFlot().concat(qSyn6(2),qUdtr(1)):id==='mat'?withEx(qMat(m.k,true)):id==='test'?qTest():id==='sprog'?shuf(qGap(6).concat(qMorf(2))).concat(qOrden(2),qCopy(1)):id==='fag'?qFag(m.fk,10):qBoss();
   PEND={t:m.n,s:INTRO[id==='fag'?'quiz':id]||INTRO.quiz,w:HVORFOR[id],f:()=>start(id,(/^(mat|ara|boss|test)$/.test(id)?[]:fbHent(3,id==='sprog'?null:['mcq'])).concat(lærer(id,mk())),m.n,{boss:id==='boss'})};V.scr='intro';render();
 }
 document.addEventListener('input',e=>{const t=e.target;
@@ -1744,7 +2035,7 @@ document.addEventListener('click',e=>{
   else if(a==='sumdone'){const m=document.getElementById('msg'),t=document.getElementById('ta').value.trim(),w=t?t.split(/\s+/).length:0,mn=WPM>=180?20:12,bad=x=>{m.textContent=x;m.style.color='var(--bad)'};
     if(w<mn)return bad('Du har skrevet '+w+' ord. Du skal have mindst '+mn+'.');if(t[0]!==t[0].toUpperCase())return bad('Start med stort bogstav.');if(!/[.!?]$/.test(t))return bad('Slut med punktum.');if(junk(t))return bad(junk(t));if(kopi(t,STORY[S.chap].x))return bad('Det ligner historien ord for ord. Fortæl det på din egen måde, som om du fortalte det til din far.');if(stavStop([document.getElementById('ta')],b))return;
     const c=STORY[S.chap],sm=S.sum,pct=sm.total?sm.right/sm.total:1;keep(c.t,c.s+'\n'+t);S.chap=(S.chap||0)+1;S.sum=null;S.rd=null;
-    finish('laes',pct>=.9?3:pct>=.7?2:1,80+sm.right*10,'Læs dagens kapitel',S.chap<STORY.length?'I morgen kommer næste kapitel':'Du har læst hele historien!',pct<.5?0:undefined)}
+    finish('laes',pct>=.9?3:pct>=.7?2:1,80+sm.right*10,'Læs dagens kapitel',S.chap<STORY.length?(S.chap<8?'I morgen kommer næste kapitel':'Snart kommer næste kapitel'):'Du har læst hele historien!',pct<.5?0:undefined)}
   else if(a==='udf'){const d=today();if(typeof d.ch!=='object'||!d.ch)d.ch={m:d.ch?1:0};if(!d.ch[v]){d.ch[v]=1;S.xp+=30;beep(true);save()}render()}
   else if(a==='gaade'){GSHOW=1;render()}
   else if(a==='forgot'){FORGOT=1;render()}
@@ -1801,10 +2092,10 @@ document.addEventListener('click',e=>{
   else if(a==='rmc'){const box=b.parentElement;[...box.children].forEach(x=>{x.disabled=true;if(x.dataset.ok==='1')x.classList.add('ok')});if(b.dataset.ok==='1'){S.xp+=10;beep(true)}else{b.classList.add('no');beep(false)}save()}
   else if(a==='rstart'){const bk=document.getElementById('bk').value.trim(),m=document.getElementById('msg');if(!bk){m.textContent='Skriv først, hvad din bog hedder.';m.style.color='var(--bad)';return}S.book=bk;const sp=document.getElementById('sp');if(sp&&sp.value.trim())S.page=sp.value.trim();const pk=pk0();S.total=pk&&/ninja\s*[23]/i.test(bk)?'':pk?pk.total['']:'';S.read={day:dkey(),end:Date.now()+laesMin()*60000,mc:pk&&+S.page>=25?fresh('PMC',pk.mc,2).map(r=>{const p=r.split('|');return{q:p[0],a:p[1],o:shuf(p.slice(1))}}):[],qs:['Hvad skete der på de sider, du læste i dag?'].concat(pack()?some(pack(),WE()?2:1):some(lq(),WE()?2:1))};save();render()}
   else if(a==='rdone'){const m=document.getElementById('msg'),bad=x=>{m.textContent=x;m.style.color='var(--bad)'},ans=[...document.querySelectorAll('.rq')].map(x=>x.value.trim());
-    for(let i=0;i<ans.length;i++){const t=ans[i],w=t?t.split(/\s+/).length:0;if(w<recapMin())return bad('Svar '+(i+1)+' har '+w+' ord. Du skal have mindst '+recapMin()+'.');if(t[0]!==t[0].toUpperCase())return bad('Svar '+(i+1)+': start med stort bogstav.');if(!/[.!?]$/.test(t))return bad('Svar '+(i+1)+': slut med punktum.');if(junk(t))return bad('Svar '+(i+1)+': '+junk(t))}
+    for(let i=0;i<ans.length;i++){const t=ans[i],w=t?t.split(/\s+/).length:0;if(w<recapMin())return bad('Svar '+(i+1)+' har '+w+' ord. Du skal have mindst '+recapMin()+'.');if(t[0]!==t[0].toUpperCase())return bad('Svar '+(i+1)+': start med stort bogstav.');if(!/[.!?]$/.test(t))return bad('Svar '+(i+1)+': slut med punktum.');if(junk(t))return bad('Svar '+(i+1)+': '+junk(t));if(/\b(ved|husker)\s+(det\s+|jeg\s+)?(ik|ikke|ikk)\b/i.test(t))return bad('Svar '+(i+1)+': Kig i bogen igen, og find svaret. Det er helt okay at bladre tilbage.')}
     if(stavStop([...document.querySelectorAll('.rq')],b))return;
     const nw=document.getElementById('nw').value.trim(),pg=document.getElementById('pg').value.trim(),f=document.getElementById('ph').files[0],done=document.getElementById('fin').checked,bk=S.book,qs=S.read.qs,n=+pg&&+S.page&&+pg>+S.page?pg-S.page:0;
-    const fin=img=>{keep(bk+(pg?' · side '+(n?S.page+' til ':'')+pg:'')+(nw?' · nyt ord: '+nw:'')+(done?' · færdig med bogen':''),qs.map((q,i)=>q+'\n'+ans[i]).join('\n\n'),img);S.read=null;S.page=done?'':pg||S.page;if(done){S.books.push({t:bk,d:dkey()});S.book='';S.total=''}finish('laes',3,(WE()?130:80)+(done?100:0),'Læs i din bog',done?'Du har læst hele bogen. Skriv din nye bog i morgen.':n?'Du læste '+n+' sider i dag':'Du læste i '+laesMin()+' minutter')};
+    const fin=img=>{keep(bk+(pg?' · side '+(n?S.page+' til ':'')+pg:'')+(nw?' · nyt ord: '+nw:'')+(done?' · færdig med bogen':''),qs.map((q,i)=>q+'\n'+ans[i]).join('\n\n'),img);S.read=null;S.page=done?'':pg||S.page;const god=ans.reduce((a,t)=>a+t.split(/\s+/).length,0)>=ans.length*recapMin()*1.5;if(done){S.books.push({t:bk,d:dkey()});S.book='';S.total=''}finish('laes',god?3:2,(WE()?130:80)+(done&&+pg>=40?100:0),'Læs i din bog',done?'Du har læst hele bogen. Skriv din nye bog i morgen.':!god?'Skriv lidt mere om, hvad der skete, så får du 3 stjerner':n?'Du læste '+n+' sider i dag':'Du læste i '+laesMin()+' minutter')};
     if(f)shrink(f).then(fin,()=>fin());else fin()}
   else if(a==='findord'){const m=document.getElementById('msg');if(!ORD_B){ordLoad().then(ok=>{if(ok){SV={find:''};svVis()}else if(m)m.textContent='Ordbogen kan ikke hentes lige nu. Tjek, om der er internet.'});return}SV={find:''};svVis()}
   else if(a==='wdone'){const t=texts(skrivMin(),3);if(!t)return;if(stavStop([document.getElementById('ta')],b))return;const tp=tips(t);
