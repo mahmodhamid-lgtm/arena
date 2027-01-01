@@ -286,18 +286,38 @@ function say(t,lang){try{const u=new SpeechSynthesisUtterance(t);u.lang=lang;u.r
 function mcq(s,lab,q,a,wrong,ex,extra){return Object.assign({t:'mcq',s,lab,q,a,opts:shuf([a].concat(wrong)),ex:ex||''},extra||{})}
 function fact(s,lab,row){const p=row.split('|');return mcq(s,lab,p[0],p[1],[p[2],p[3],p[4]],p[5])}
 const MG={gange:'Gange er at lægge det samme tal sammen flere gange. Brug en tabel, du kan, og tæl videre derfra.',gange2:'Del det store tal op i tiere og enere. Gang hver del for sig, og læg dem sammen.',div:'Dele er gange baglæns. Spørg dig selv: Hvilket tal skal jeg gange med for at ramme det store tal?',plus:'Læg sammen ét ciffer ad gangen. Start med enerne, så tierne, så hundrederne. Husk mente.',minus:'Træk fra ét ciffer ad gangen. Start med enerne. Lån fra tallet til venstre, hvis du mangler.',dec:'Læg de hele tal sammen for sig og tiendedelene for sig. 10 tiendedele er 1 hel.',brok:'Find først én del: del tallet med det nederste tal i brøken. Gang så med det øverste tal.',pct:'Procent betyder ud af 100. 50 % er halvdelen. 25 % er en fjerdedel. 10 % er en tiendedel.',areal:'Areal er længde gange bredde. Omkreds er hele vejen rundt om figuren.',afrund:'Kig på cifferet lige til højre for det sted, du runder af til. Er det 5 eller mere, runder du op. Ellers runder du ned.',tid:'1 time er 60 minutter. Gang timerne med 60, og læg minutterne til.',folge:'Find ud af, hvad der sker fra et tal til det næste. Gør det samme én gang til.',lign:'x er det tal, der mangler. Regn baglæns: Plus bliver til minus, og gange bliver til dele.',x10:'Når du ganger med 10, flytter kommaet én plads mod højre. Med 100 flytter det to pladser.',enhed:'Find først ud af, hvor mange små enheder der går på én stor. Gang så.',hier:'Gange og dele kommer altid før plus og minus.',pro:'Procent betyder hundrededele. Lav tallet om, så det er ud af 100.',gns:'Læg alle tallene sammen. Del med, hvor mange tal der er.'};
+/* ---------- NIVEAUET FØLGER BARNET: opvarmning, det rette niveau og dagens udfordring ---------- */
+let LET=0; /* 1 = lettere, -1 = sværere */
+const NMAX=4,lvK=k=>Math.max(1,Math.min(NMAX,((S.kl||{})[k]||Math.min(S.mlvl,NMAX))-LET));
+const med=(l,f)=>{const g=LET;LET=l;try{return f()}finally{LET=g}};
+/* 3 rigtige i første forsøg uden hjælp: et trin op. 2 forkerte i træk: et trin ned */
+function nivSvar(q,ok){if(q.t!=='num'||!q.k||q.tb||q.retry||q.udf||R.niv)return;const L=S.kl||(S.kl={}),T=S.ks||(S.ks={}),nu=Math.max(1,Math.min(NMAX,L[q.k]||S.mlvl));let s=T[q.k]||0;if(ok&&q.hjalp)return;s=ok?Math.max(0,s)+1:Math.min(0,s)-1;if(s>=3){s=0;if(nu<NMAX&&!FAST.has(q.k)){L[q.k]=nu+1;(R.op=R.op||{})[q.k]=nu+1}}else if(s<=-2){s=0;L[q.k]=Math.max(1,nu-1);if(R.op)delete R.op[q.k]}T[q.k]=s}
+/* opgaver, hvor niveauet ikke ændrer noget */
+let FAST_=null;const FAST={has:k=>(FAST_||(FAST_=new Set(['tid','afrund','x10','enhed','hier','pro','tekst','areal','gns'].concat(Object.keys(NYK))))).has(k)};
+/* samme slags opgave, bare lettere eller sværere */
+function nyNiv(x,l){if(x.fb||x.retry||x.udf||x.t==='info')return x;return med(l,()=>{if(x.t==='num')return x.k&&!x.tb?qMatOne(l>0?1:S.mlvl,(l>0&&NYK[x.k])?null:x.k):x;if(x.t==='spell')return Object.assign({},x,{w:pick(ordL())});if(x.t==='copy')return Object.assign({},x,{sent:nyeAf('dik',1,lavSæt)[0]||x.sent});if(x.hv!=null)return qOrd(1)[0]||x;if(x.s==='sprog'&&x.lab==='Hvilket ord mangler?')return qGap(1)[0]||x;return x})}
+function letNu(){const f=R.queue.filter(x=>!x.exk),n=f.map(x=>nyNiv(x,1)),sk=n.some((x,i)=>x!==f[i]),hj=R.cur.t==='num',før=R.niv||0;R.niv=-1;R.ros=0;R.nej=0;R.queue=n;if(før>-1&&!R.kort){R.kort=1;R.queue.unshift({t:'info',stop:3,lab:'Vi tager det roligt',sk,hj})}}
+/* går det godt, kommer der modspil: først tilbage til eget niveau, så et trin over */
+function opNu(){const m=Math.min(1,(R.niv||0)+1);R.ros=0;if(m===(R.niv||0))return;const n=R.queue.map(x=>nyNiv(x,-m));if(!n.some((x,i)=>x!==R.queue[i]))return;R.niv=m;R.queue=n;const i=n.findIndex(x=>x.t!=='info'&&!x.udf);if(i>=0)n[i]=Object.assign({},n[i],{lab:'Godt gået! Nu lidt sværere · '+n[i].lab.replace(/^Godt gået.*? · /,'')})}
+function nivMis(ok,q){if(R.boss||q.retry||q.udf||q.t==='info'||R.id==='test')return;if(ok&&!R.tries&&!q.hjalp){R.ros=(R.ros||0)+1;R.nej=0;if(R.ros>=4&&R.queue.length)opNu()}else{R.ros=0;if(!ok){R.nej=(R.nej||0)+1;if(R.nej>=2&&R.queue.length&&(R.niv||0)>-1)letNu()}}}
+/* opvarmning først og dagens udfordring til sidst */
+function lærer(id,L){if(!/^(mat|stav|ord|sprog|flot|hand)$/.test(id))return L;L=L.slice();let n=0;if(id==='mat')for(let i=0;i<L.length&&n<2;i++)if(L[i].t==='num'&&!L[i].tb&&!(L[i-1]&&L[i-1].exk)){L[i]=nyNiv(L[i],1);n++}
+  const u=med(-1,()=>id==='mat'?qMatOne(S.mlvl,udfK()):id==='hand'?qDikt(1)[0]:id==='stav'?qStav(1)[0]:id==='ord'?qOrd(1)[0]:qGap(1)[0]);if(u)L.push(Object.assign({},u,{udf:1,lab:'Dagens udfordring. Den må gerne drille'}));return L}
+const udfK=()=>{const L=S.kl||{},K=Object.keys(L).filter(k=>!NYK[k]&&!FAST.has(k));return K.length?K.sort((a,b)=>L[b]-L[a])[rnd(0,Math.min(2,K.length-1))]:pick(['gange','plus','minus'])};
+const KNAVN={gange:'gange',gange2:'store gangestykker',div:'division',plus:'plus',minus:'minus',dec:'kommatal',halv:'halve og fjerdedele',pct:'procent',folge:'talfølger',lign:'ligninger',brok:'brøker'};
+const opHtml=r=>{const o=r.lrn&&r.lrn.op||{},K=Object.keys(o).filter(k=>KNAVN[k]);return (r.lrn&&r.lrn.udf?'<div class="fb ok"><b>Udfordring klaret!</b>Du løste dagens svære opgave. +25 XP</div>':'')+(K.length||(r.lrn&&r.lrn.dop)?`<div class="fb ok"><b>Du er steget!</b>${K.map(k=>'Du er nu på niveau '+o[k]+' i '+KNAVN[k]+'.').concat(r.lrn.dop?['Du er nu på niveau '+r.lrn.dop+' i dansk.']:[]).join('<br>')}</div>`:'')};
 function qMatOne(L,fk){
   const kinds=['gange','gange','div','plus','minus','tekst','tekst','halv'].concat(L>1?['dec','pct','areal','afrund','tid']:[]).concat(['folge']).concat(L>1?['lign','x10','enhed','hier','pro']:[]).concat(L>1?nykNu():[]).concat(L>2?['brok','gange2','gns','lign']:[]);
-  const k=fk||pick(kinds);let q,a,ex='',g='';
-  if(k==='gange'){const x=rnd(2,L>1?12:10),y=rnd(2,10);q=x+' · '+y;a=x*y}
-  else if(k==='gange2'){const x=rnd(11,25),y=rnd(3,9);q=x+' · '+y;a=x*y;ex='Del det op: '+(x-x%10)+' · '+y+' plus '+(x%10)+' · '+y+'.'}
-  else if(k==='div'){const x=rnd(2,10),y=rnd(2,L>1?12:10);q=(x*y)+' : '+x;a=y;ex='Prøv dig frem i '+x+'-tabellen: '+x+', '+(2*x)+', '+(3*x)+' ... Tæl, hvor mange gange du skal bruge for at ramme '+(x*y)+'.'}
-  else if(k==='plus'){const m=L>2?9000:L>1?900:400,x=rnd(100,m),y=rnd(50,m);q=fmt(x)+' + '+fmt(y);a=x+y}
-  else if(k==='minus'){const m=L>2?9000:L>1?900:400,y=rnd(50,m),x=y+rnd(20,m);q=fmt(x)+' − '+fmt(y);a=x-y}
-  else if(k==='dec'){const x=rnd(11,99),y=rnd(11,99);q=fmt(x/10)+' + '+fmt(y/10);a=(x+y)/10;ex='Læg tiendedelene sammen først.'}
-  else if(k==='halv'){const d=pick([2,4]),n=d*rnd(3,L>1?25:12);q='Hvad er '+(d===2?'halvdelen':'en fjerdedel')+' af '+n+'?';a=n/d;g=d===2?'Halvdelen betyder at dele med 2.':'En fjerdedel betyder at dele med 4. Tag halvdelen, og tag så halvdelen igen.'}
+  const k=fk||pick(kinds);let q,a,ex='',g='';L=lvK(k);
+  if(k==='gange'){const x=rnd(L>2?4:2,L>1?12:10),y=rnd(L>2?6:L>1?3:2,10);q=x+' · '+y;a=x*y}
+  else if(k==='gange2'){const x=L>3?rnd(31,99):L>2?rnd(16,49):rnd(11,25),y=rnd(3,9);q=x+' · '+y;a=x*y;ex='Del det op: '+(x-x%10)+' · '+y+' plus '+(x%10)+' · '+y+'.'}
+  else if(k==='div'){const x=rnd(L>2?3:2,L>3?12:10),y=L>3?rnd(11,25):rnd(L>2?5:2,L>1?12:10);q=(x*y)+' : '+x;a=y;ex='Prøv dig frem i '+x+'-tabellen: '+x+', '+(2*x)+', '+(3*x)+' ... Tæl, hvor mange gange du skal bruge for at ramme '+(x*y)+'.'}
+  else if(k==='plus'){const m=L>3?45000:L>2?9000:L>1?900:400,x=rnd(L>3?9000:L>2?800:100,m),y=rnd(L>3?5000:L>2?400:50,m);q=fmt(x)+' + '+fmt(y);a=x+y}
+  else if(k==='minus'){const m=L>3?45000:L>2?9000:L>1?900:400,y=rnd(L>3?5000:L>2?400:50,m),x=y+rnd(L>2?300:20,m);q=fmt(x)+' − '+fmt(y);a=x-y}
+  else if(k==='dec'){const mx=L>2?899:99,x=rnd(11,mx),y=rnd(11,mx);q=fmt(x/10)+' + '+fmt(y/10);a=(x+y)/10;ex='Læg tiendedelene sammen først.'}
+  else if(k==='halv'){const d=pick([2,4]),n=d*rnd(L>2?12:3,L>3?60:L>1?25:12);q='Hvad er '+(d===2?'halvdelen':'en fjerdedel')+' af '+n+'?';a=n/d;g=d===2?'Halvdelen betyder at dele med 2.':'En fjerdedel betyder at dele med 4. Tag halvdelen, og tag så halvdelen igen.'}
   else if(k==='brok'){const d=pick([3,4,5]),t=rnd(2,d-1),n=d*rnd(2,10);q='Hvad er '+t+'/'+d+' af '+n+'?';a=n/d*t;ex='Find først 1/'+d+' af '+n+'. Gang så med '+t+'.'}
-  else if(k==='pct'){const p=pick([10,25,50]),n=pick([20,40,60,80,100,200,400]);q='Hvad er '+p+' % af '+n+'?';a=n*p/100;ex=p+' % er det samme som at dele med '+(100/p)+'.'}
+  else if(k==='pct'){const p=pick(L>2?[10,20,25,50]:[10,25,50]),n=pick(L>3?[120,160,240,360,480,600,800]:[20,40,60,80,100,200,400]);q='Hvad er '+p+' % af '+n+'?';a=n*p/100;ex=p+' % er det samme som at dele med '+(100/p)+'.'}
   else if(k==='areal'){const x=rnd(3,12),y=rnd(2,9);if(rnd(0,1)){q='En bane er '+x+' m lang og '+y+' m bred. Hvad er arealet i m²?';a=x*y;ex='Areal = længde · bredde.'}else{q='En bane er '+x+' m lang og '+y+' m bred. Hvad er omkredsen i m?';a=2*(x+y);ex='Omkreds = hele vejen rundt: '+x+' + '+y+' + '+x+' + '+y+'.'}}
   else if(k==='afrund'){const n=rnd(1100,9899),h=pick([10,100]);q='Afrund '+fmt(n)+' til nærmeste '+(h===10?'tier':'hundrede')+'.';a=Math.round(n/h)*h}
   else if(k==='lign'){const x=rnd(3,L>2?40:20),b=rnd(2,L>2?30:15);if(rnd(0,1)){q='x + '+b+' = '+(x+b)+'. Hvad er x?';a=x;ex='Træk '+b+' fra '+(x+b)+'.'}else{const m=rnd(2,9);q=m+' · x = '+(m*x)+'. Hvad er x?';a=x;ex='Del '+(m*x)+' med '+m+'.'}}
@@ -493,7 +513,8 @@ const TXT6=[{t:'Nogle elever på en skole begyndte at måle, hvor meget mad der 
 {t:'Da vikingerne sejlede mod vest, havde de hverken kort eller kompas. De brugte Solen, stjernerne og fuglene. Så de en fugl flyve i en bestemt retning om aftenen, vidste de, at der måtte være land i nærheden. De holdt også øje med havets farve og bølgernes form. Alligevel gik det ikke altid godt. Mange skibe kom ud af kurs i tåge, og nogle lande blev faktisk fundet ved et tilfælde.',q:[['Hvordan fandt vikingerne vej?','De brugte naturen','De havde kompas','De fulgte andre skibe',''],['Hvorfor var fuglene nyttige om aftenen?','De fløj mod land','De sov på skibet','De viste, hvor der var fisk','Fugle skal hjem til land om natten.'],['Hvad betyder "ved et tilfælde"?','uden at det var planlagt','efter lang tid','med vilje',''],['Hvad var et stort problem?','Tåge','For mange stjerner','For store skibe','']]},
 {t:'Jonas havde sparet op i fire måneder. Endelig stod han i butikken med pengene i lommen. Men på vej til kassen så han en lille dreng, der græd. Drengens seddel var blæst væk, og han kunne ikke købe gaven til sin mor. Jonas kiggede på skoene i sine hænder. Så satte han dem tilbage på hylden. På vejen hjem gik han i de gamle sko, og det regnede. Alligevel smilede han.',q:[['Hvad gjorde Jonas sandsynligvis?','Han gav drengen penge','Han tabte sine penge','Han købte to par sko','Det står ikke direkte. Man skal læse mellem linjerne.'],['Hvorfor smiler Jonas til sidst?','Han er glad for det, han gjorde','Han elsker regn','Han fik nye sko',''],['Hvilket ord passer bedst på Jonas?','hjælpsom','doven','misundelig',''],['Hvad viser det, at skoene er gamle?','Han undværede noget for en anden','Han er ligeglad med sko','Han har travlt','']]}];
 /* sprog-niveau 1 til 3: andelen af svært stof vokser, når det går godt */
-const dLv=()=>S.dlvl||1,svær=n=>LET?0:Math.max(1,Math.round(n*[.35,.65,1][dLv()-1]));
+const dLv=()=>S.dlvl||1,svær=n=>LET>0?0:LET<0?n:Math.max(1,Math.round(n*[.35,.65,1][dLv()-1]));
+const ordL=()=>LET>0?STAV.filter(w=>w.length<=9):LET<0?STAV6.filter(w=>w.length>=8):STAV6;
 const RLN={stav:'Stavning',stavl:'Stavelser',ord:'Ordforråd',sprog:'Sætninger og grammatik',laes:'Læseforståelse',mat:'Matematik'};
 const rlP=k=>{const a=(S.rl||{})[k]||[];return a.length<8?null:Math.round(a.reduce((x,y)=>x+y,0)/a.length*100)};
 function rlSvag(){const L=['stav','stavl','ord','sprog'].map(k=>[k,rlP(k)]).filter(x=>x[1]!=null).sort((a,b)=>a[1]-b[1]);return L.length&&L[0][1]<85?L[0][0]:null}
@@ -520,7 +541,8 @@ const NAVN='Sara Omar Emil Nadia Jonas Malik Ida Yusuf Freja Adam Laura Zainab O
 const stF=s=>s[0].toUpperCase()+s.slice(1);
 /* giver n nye, som ikke er set for nylig */
 function nyeAf(k,n,lav){const G=S.set||(S.set={}),L=G[k]||(G[k]=[]),o=[];for(let t=0;o.length<n&&t<400;t++){const x=lav(),id=String(x);if(L.includes(id)&&t<300)continue;if(o.includes(x)||o.some(y=>String(y)===id))continue;o.push(x);L.push(id)}while(L.length>80)L.shift();return o}
-function lavSæt(){return pick([
+function lavSæt(){const z=lavSætA();return dLv()-LET>=3&&/^Selvom/.test(z)?z.slice(0,-1)+', fordi '+pick(['det betød meget for os','alle havde lovet det','målet var vigtigt'])+'.':z}
+function lavSætA(){return pick([
  ()=>`Selvom ${pick(['det regnede hele dagen','vi var meget trætte','bussen var forsinket','opgaven var svær','det var blevet mørkt','ingen havde prøvet det før'])}, ${pick(['gik vi en lang tur','fortsatte holdet med at træne','nåede vi det alligevel','gav han ikke op','blev alle færdige til tiden','hjalp de hinanden'])}.`,
  ()=>`${pick(['Min lærer','Min bedste ven','Træneren','Min storebror','Hele holdet'])} ${pick(['blev overrasket','smilede stolt','kom for sent','ventede tålmodigt','ville gerne hjælpe'])}, fordi ${pick(['der var sket noget særligt','det var en vigtig dag','vi havde øvet os længe'])}.`,
  ()=>`Når ${pick(['jeg øver mig hver dag','vi samarbejder i klassen','man læser mange bøger','jeg koncentrerer mig'])}, ${pick(['bliver opgaverne lettere','går det meget bedre','lærer man noget nyt','kan man nå utroligt langt'])}.`,
@@ -542,7 +564,7 @@ const fbDag=n=>{const d=new Date();d.setDate(d.getDate()+n);return dkey(d)},fbId
 function fbGem(q){if(!['mcq','copy'].includes(q.t)||q.txt||q.ar||q.arOpt||q.s==='ara'||(R&&R.id==='laes'))return;const B=S.fb=S.fb||[],id=fbId(q),x=B.find(b=>fbId(b.q)===id);if(x){x.n=0;x.d=fbDag(1);return}const c=Object.assign({},q);delete c.retry;delete c.fb;B.push({q:c,n:0,d:fbDag(1)});if(B.length>60)B.shift()}
 function fbSvar(q,ok){if(!q.fb||q.retry)return;const B=S.fb||[],i=B.findIndex(b=>fbId(b.q)===fbId(q));if(i<0)return;const x=B[i];if(!ok){x.n=0;x.d=fbDag(1)}else if(x.d<=dkey()){x.n++;if(x.n>=3){B.splice(i,1);S.fbl=(S.fbl||0)+1}else x.d=fbDag([1,3,7][x.n])}}
 const fbHent=(n,t,alle)=>shuf((S.fb||[]).filter(x=>(alle||x.d<=dkey())&&(!t||t.includes(x.q.t)))).slice(0,n).map(x=>Object.assign({},x.q,{fb:1,lab:'Øv igen · '+x.q.lab,opts:x.q.opts?shuf(x.q.opts):undefined}));
-const qDikt=n=>shuf(nyeAf('dik',Math.ceil(n*.6),lavSæt).concat(fresh('DIK',ORDEN,Math.floor(n*.4)))).map(s=>({t:'copy',d:'speechSynthesis' in window,s:'sprog',lab:'speechSynthesis' in window?'Diktat. Hør sætningen og skriv den':'Skriv sætningen helt rigtigt af',sent:s,ex:'Husk stort bogstav først og tegnet til sidst.'}));
+const qDikt=n=>(LET?nyeAf('dik',n,lavSæt):shuf(nyeAf('dik',Math.ceil(n*.6),lavSæt).concat(fresh('DIK',ORDEN,Math.floor(n*.4))))).map(s=>({t:'copy',d:'speechSynthesis' in window,s:'sprog',lab:'speechSynthesis' in window?'Diktat. Hør sætningen og skriv den':'Skriv sætningen helt rigtigt af',sent:s,ex:'Husk stort bogstav først og tegnet til sidst.'}));
 const qCopy=n=>nyeAf('dik',n,lavSæt).map(s=>({t:'copy',s:'sprog',lab:'Skriv sætningen helt rigtigt af',sent:s,ex:'Husk stort bogstav, komma og tegn til sidst.'}));
 function qEng(n){return fresh('ENG',ENG,n).map((e,i)=>{const o=some(ENG.filter(x=>x!==e),3);return i%2?mcq('eng','Hvad hedder det på engelsk?',e[1],e[0],o.map(x=>x[0]),'',{big:1}):mcq('eng','Hvad betyder det på dansk?',e[0],e[1],o.map(x=>x[1]),'',{big:1})})}
 const qHis=n=>fresh('HIS',HIS,n).map(r=>fact('his','Historie',r));
@@ -659,7 +681,7 @@ const DB='https://arena-boern-default-rtdb.europe-west1.firebasedatabase.app/f/1
 let CT=0,CB=0,CFGT=0;
 function cloudSum(){const p=plan(),dn=today().done,wk=[];
   for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);wk.push({d:dkey(d),n:Object.keys((S.days[dkey(d)]||{done:{}}).done).length})}
-  return {t:Date.now(),name:S.name,tid:Math.round((today().tid||0)/60),hast:today().hast||0,fbn:(S.fb||[]).length,fbl:S.fbl||0,fm:fjTop(4),dlvl:dLv(),rl:Object.keys(RLN).map(k=>[RLN[k],rlP(k)]),fokus:rlSvag()?RLN[rlSvag()]:'',xp:S.xp,coins:S.coins,streak:S.streak,lvl:level(),mlvl:S.mlvl,rw:S.rw,won:S.won.slice(-10),tests:S.tests||[],sport:!!(S.spd||{})[dkey()],hj:Object.keys(today().hj||{}).map(g=>({n:HJ[g][0],ok:today().hj[g].ok,m:Math.round(today().hj[g].s/60)})),um:Object.keys(today().um||{}).length,tabs:S.tabs||{},mk:S.mk||{},topic:(S.topic&&S.topic.t)||'',free:S.free===dkey(),
+  return {t:Date.now(),name:S.name,kl:S.kl||{},nmax:NMAX,dniv:S.dlvl||1,tid:Math.round((today().tid||0)/60),hast:today().hast||0,fbn:(S.fb||[]).length,fbl:S.fbl||0,fm:fjTop(4),dlvl:dLv(),rl:Object.keys(RLN).map(k=>[RLN[k],rlP(k)]),fokus:rlSvag()?RLN[rlSvag()]:'',xp:S.xp,coins:S.coins,streak:S.streak,lvl:level(),mlvl:S.mlvl,rw:S.rw,won:S.won.slice(-10),tests:S.tests||[],sport:!!(S.spd||{})[dkey()],hj:Object.keys(today().hj||{}).map(g=>({n:HJ[g][0],ok:today().hj[g].ok,m:Math.round(today().hj[g].s/60)})),um:Object.keys(today().um||{}).length,tabs:S.tabs||{},mk:S.mk||{},topic:(S.topic&&S.topic.t)||'',free:S.free===dkey(),
     plan:p.map(m=>({id:m.id,n:m.n,min:m.min,ok:dn[m.id]||0})),week:wk,gu:today().gu||0,qg:today().qg||0,low:p.filter(m=>dn[m.id]&&(today().cs||{})[m.id]===0).map(m=>m.n),
     stats:S.stats,hard:S.hard.slice(0,30),chap:S.chap||0,chapN:STORY.length,chapT:(S.chap||0)<STORY.length?STORY[S.chap||0].t:'',
     book:S.book,page:S.page,total:S.total,books:S.books,
@@ -670,7 +692,7 @@ function cloudPush(){clearTimeout(CT);CT=setTimeout(()=>{try{
 }catch(e){}},2500)}
 function cloudCfg(){if(Date.now()-CFGT<20000)return;CFGT=Date.now();
   fetch(DB+'/cfg.json').then(r=>r.json()).then(c=>{if(!c)return;let ch=false;S.cfgs=S.cfgs||{};
-    if(c.mlvl&&c.mlvl!==S.mlvl&&c.mlvlId&&!S.cfgs['m'+c.mlvlId]){S.mlvl=c.mlvl;S.cfgs['m'+c.mlvlId]=1;ch=true}
+    if(c.mlvl&&c.mlvl!==S.mlvl&&c.mlvlId&&!S.cfgs['m'+c.mlvlId]){S.mlvl=c.mlvl;S.kl={};S.ks={};S.cfgs['m'+c.mlvlId]=1;ch=true}
     if(c.rwId&&Array.isArray(c.rw)&&c.rw.length&&!S.cfgs['r'+c.rwId]){S.rw=c.rw.map(x=>[+x[0],String(x[1])]).sort((a,b)=>a[0]-b[0]);S.cfgs['r'+c.rwId]=1;ch=true}
     if(c.bonus&&c.bonus.id&&!S.cfgs['b'+c.bonus.id]){S.coins=Math.max(0,S.coins+(c.bonus.n|0));S.cfgs['b'+c.bonus.id]=1;if(c.bonus.n>0)S.msg={t:'Du har fået '+c.bonus.n+' ekstra mønter'+(c.bonus.why?': '+c.bonus.why:'')+'!'};ch=true}
     if(c.topic&&c.topic.id&&!S.cfgs['e'+c.topic.id]){S.topic={t:String(c.topic.t||'')};S.cfgs['e'+c.topic.id]=1;ch=true}
@@ -824,9 +846,9 @@ function spWake(on){try{if(on&&navigator.wakeLock)navigator.wakeLock.request('sc
 function spGo(){spWake(true);const sp=S.sp;sp.run=1;if(sp.left==null)sp.left=sp.ph==='rest'?(sp.list[sp.i].r?20:10):sp.list[sp.i].s;render();clearInterval(SPT);SPT=setInterval(spTick,1000)}
 
 /* ---------- RUNDE ---------- */
-function start(id,qs,title,opt){R=Object.assign({id,title,queue:qs,total:qs.filter(q=>q.t!=='info').length,done:0,right:0,combo:0,cur:null,fb:null},opt||{});if(R.boss)R.hearts=3;nextQ()}
+function start(id,qs,title,opt){R=Object.assign({id,title,queue:qs,total:qs.filter(q=>q.t!=='info'&&!q.udf).length,done:0,right:0,combo:0,cur:null,fb:null},opt||{});if(R.boss)R.hearts=3;nextQ()}
 const paused=id=>{const r=(S.rounds||{})[id];return r&&r.day===dkey()?r:null};
-function saveRound(drop){(S.rounds||(S.rounds={}))[R.id]={day:dkey(),id:R.id,title:R.title,queue:(drop?[]:[R.cur]).concat(R.queue),total:R.total,done:R.done,right:R.right,boss:!!R.boss,hearts:R.hearts,miss:R.miss||[],fix:R.fix||0,hast:R.hast||0,fm:R.fm||{},rolig:R.rolig||0};save()}
+function saveRound(drop){(S.rounds||(S.rounds={}))[R.id]={day:dkey(),id:R.id,title:R.title,queue:(drop?[]:[R.cur]).concat(R.queue),total:R.total,done:R.done,right:R.right,boss:!!R.boss,hearts:R.hearts,miss:R.miss||[],fix:R.fix||0,hast:R.hast||0,fm:R.fm||{},op:R.op||{},niv:R.niv||0,ros:R.ros||0,nej:R.nej||0,kort:R.kort||0,rolig:R.rolig||0};save()}
 function resume(id){const pz=paused(id);if(!pz)return false;R=Object.assign({},pz,{id,queue:pz.queue.slice(),combo:0,cur:null,fb:null});nextQ();return true}
 /* Tid til at læse før man kan svare. Stop, hvis der er 3 forkerte i træk. */
 const wc=t=>String(t||'').trim().split(/\s+/).filter(Boolean).length;
@@ -847,7 +869,7 @@ function drawQ(){
     else h+=(!f&&q.d?'<button class="btn" data-a="say" style="font-size:28px;padding:22px">Hør ordet</button>':`<div class="big">${f?esc(q.w):'? ? ?'}</div>`)+`<input class="inp" id="in" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Skriv ordet" value="${esc(R.typed)}" ${f?'disabled':''}>`+(f?'':`<button class="btn" data-a="chk">Tjek ordet</button><div class="row">${'speechSynthesis' in window&&!q.d?'<button class="btn alt" data-a="say">Hør ordet</button>':''}${R.peekN<1?`<button class="btn alt" data-a="peek">${q.d?'Kan du ikke høre? Se ordet':'Se igen'} (1 gang)</button>`:''}</div>`)}
   else if(q.t==='copy'){h+=(q.d&&!f&&!R.peek?'<button class="btn" data-a="says" style="font-size:26px;padding:20px">Hør sætningen</button>'+(R.peekN<1?'<button class="btn alt" data-a="peek">Kan du ikke høre? Se sætningen (1 gang)</button>':''):`<div class="q">${esc(q.sent)}</div>`);if(q.d&&R.peek&&!f)AUTO=setTimeout(()=>{R.peek=false;render()},3500);h+=`<textarea class="inp" id="in" rows="3" style="font-size:19px;font-weight:600;min-height:92px;resize:none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Skriv sætningen her" ${f?'disabled':''}>${esc(R.typed)}</textarea>`+(f?'':'<button class="btn" data-a="chk">Tjek sætning</button>')}
   else if(q.t==='order'){h+=`<div class="tiles ans">${R.pk.map((x,i)=>`<button class="wt" data-a="unpk" data-v="${i}" ${f?'disabled':''}>${esc(x.w)}</button>`).join('')}</div><div class="tiles">${R.words.map((x,i)=>`<button class="wt ${R.pk.includes(x)?'used':''}" data-a="pk" data-v="${i}">${esc(x.w)}</button>`).join('')}</div>`+(f?'':`<button class="btn" data-a="chk" ${R.pk.length<R.words.length?'disabled':''}>Tjek sætning</button>`)}
-  if(f)h+=`<div class="fb ${f.ok?'ok':'no'}"><b>${f.ok?pick(['Rigtigt!','Flot!','Sådan!','Stærkt!']):'Ikke helt'}</b>${f.ok?'':'Rigtigt svar: '+esc(f.right)+(/[.!?]$/.test(f.right)?'':'.')}${f.ok?esc(R.cur.ex||''):''}</div>`+(f.ok?'':`${fjSlut(R.cur,f)}${fjØvHtml()}${R.cur.t==='num'&&R.cur.k?'<button class="btn alt" data-a="vis">Se det tegnet</button>':''}`)+(f.ok?'':(R.lock>Date.now()?`<p class="muted">Læs forklaringen. Du kan gå videre om ${Math.ceil((R.lock-Date.now())/1000)} sekunder. ${R.cur.t==='num'&&R.cur.k?'Du får en ny opgave af samme slags.':(R.boss?'':'Spørgsmålet kommer igen senere, men giver ikke stjerner.')}</p>`:'')+`<button class="btn" data-a="next" ${R.lock>Date.now()||(R.ov&&R.ov.length&&!window.__fast)?'disabled':''}>Videre</button>`);
+  if(f)h+=`<div class="fb ${f.ok?'ok':'no'}"><b>${f.ok?pick(['Rigtigt!','Flot!','Sådan!','Stærkt!']):'Ikke helt'}</b>${f.ok?'':'Rigtigt svar: '+esc(f.right)+(/[.!?]$/.test(f.right)?'':'.')}${f.ok?esc(R.cur.ex||''):''}</div>`+(f.ok?'':`${fjSlut(R.cur,f)}${fjØvHtml()}${R.cur.t==='num'&&R.cur.k?'<button class="btn alt" data-a="vis">Se det tegnet</button>':''}`)+(f.ok?'':(R.lock>Date.now()?`<p class="muted">Læs forklaringen. Du kan gå videre om ${Math.ceil((R.lock-Date.now())/1000)} sekunder. ${R.cur.udf?'Det var en svær en. Den koster ikke stjerner.':R.cur.t==='num'&&R.cur.k?'Du får en ny opgave af samme slags.':(R.boss||R.cur.udf?'':'Spørgsmålet kommer igen senere, men giver ikke stjerner.')}</p>`:'')+`<button class="btn" data-a="next" ${R.lock>Date.now()||(R.ov&&R.ov.length&&!window.__fast)?'disabled':''}>Videre</button>`);
   if(f&&!f.ok&&R.lock>Date.now())AUTO=setTimeout(render,1000);
   app.innerHTML=h+'</div>';
   const i=document.getElementById('in');if(i&&!f){i.focus({preventScroll:R.cur.t==='num'});i.oninput=()=>R.typed=i.value;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();check()}}}
@@ -881,9 +903,11 @@ function check(val){if(R.rolig&&!window.__fast&&R.cur.t==='num'&&R.typed.trim()&
   if(!ok&&!R.tries){firstWrong(q);R.sidst=q.t==='copy'||q.t==='spell'?R.typed.trim():null;fjHusk(q,q.t==='mcq'?val:R.typed)}
   if(!ok&&(q.t==='copy'||q.t==='spell'))R.sidst=R.typed.trim();
   if(!ok&&hurtig&&!window.__fast){if(!q.hq&&!q.hjalp){q.hq=1;R.hast=(R.hast||0)+1;today().hast=(today().hast||0)+1}}
-  if(ok){if(!q.retry&&!R.tries)R.right++;else R.fix=(R.fix||0)+1;if(!R.tries)R.bad3=0;R.done++;R.combo++}
-  else{R.combo=0;if(R.boss){R.hearts--;R.done++}else R.queue.push(q.tb?Object.assign(qTab(q.tb),{retry:true}):q.t==='num'&&q.k?Object.assign(qMatOne(1,q.k),{retry:true}):Object.assign({},q,{retry:true}))}
-  if(!ok&&!R.boss&&!q.retry){R.nej=(R.nej||0)+1;if(R.nej===2&&R.queue.length)letNu()}
+  nivSvar(q,ok&&!R.tries);
+  if(q.udf){if(ok&&!R.tries&&!q.hjalp){R.udfOk=1;S.xp+=25}R.bad3=0}
+  else if(ok){if(!q.retry&&!R.tries)R.right++;else R.fix=(R.fix||0)+1;if(!R.tries)R.bad3=0;R.done++;R.combo++}
+  else{R.combo=0;if(R.boss){R.hearts--;R.done++}else R.queue.push(q.tb?Object.assign(qTab(q.tb),{retry:true}):q.t==='num'&&q.k?Object.assign(med(1,()=>qMatOne(S.mlvl,q.k)),{retry:true}):Object.assign({},q,{retry:true}))}
+  nivMis(ok,q);
   if(!ok&&q.t==='num'&&q.k){R.lock=Date.now()+20000;const d=today();d.gu=(d.gu||0)+1}else if(!ok)R.lock=Date.now()+(R.boss?4000:6000);else R.lock=0;
   R.ov=ok||R.boss?null:fjØv(q);if(R.ov&&R.ov.length)R.lock=0;else R.ov=null;
   R.fb={ok,val:q.t==='num'?parseNum(R.typed):val,right};saveRound(true);render();
@@ -966,10 +990,6 @@ function fjRegn(q,v){if(v==null||isNaN(v)||q.k==null)return null;if(NYK[q.k]){co
   if(a&&(er(a*10)||er(a/10)||er(a*100)||er(a/100)))return ['nul','Tallene er rigtige, men der er for mange eller for få nuller.'];
   if(Math.abs(v-a)<=2&&a>9)return [null,'Du er meget tæt på. Regn det sidste trin igen.'];
   return [null,v>a?'Dit svar er for stort.':'Dit svar er for lille.']}
-/* går det galt to gange, bliver resten af missionen lettere. Gælder alle fag */
-let LET=0;
-function letNy(x){if(x.fb||x.retry||x.lek)return x;if(x.t==='num'&&x.k&&!x.tb)return qMatOne(1,NYK[x.k]?null:x.k);LET=1;try{if(x.t==='spell'){const L=STAV.filter(w=>w.length<=8);return Object.assign({},x,{w:pick(L)})}if(x.t==='copy'){let z=x.sent;for(let i=0;i<60;i++){const y=pick(ORDEN);if(y.split(' ').length<=9&&y!==z){z=y;break}}return Object.assign({},x,{sent:z})}if(x.hv!=null)return qOrd(1)[0]||x;if(x.s==='sprog'&&x.lab==='Hvilket ord mangler?')return qGap(1)[0]||x}finally{LET=0}return x}
-function letNu(){const f=R.queue.filter(x=>!x.exk),n=f.map(letNy),sk=n.some((x,i)=>x!==f[i]),hj=R.cur.t==='num';R.queue=n;R.queue.unshift({t:'info',stop:3,lab:'Vi tager det roligt',sk,hj})}
 function fjSig(b){const e=b.closest('.fb');if(!e)return;const c=e.cloneNode(true);c.querySelectorAll('button').forEach(x=>x.remove());say(ttsText({q:c.innerText.replace(/Prøv:[^\n]*/g,'').replace(/→/g,' skal være ').replace(/\n+/g,'. ')}),'da-DK')}
 const sigKnap=()=>'speechSynthesis' in window?'<button class="tts" data-a="fjsig" style="margin:10px 0 0">Læs op</button>':'';
 /* kort på skærmen mellem forsøgene */
@@ -1036,16 +1056,17 @@ function endRound(win){if(S.rounds)delete S.rounds[R.id];
   const pct=R.total?R.right/R.total:1,stars=!win?0:Math.min((R.hast||0)>=3?2:3,pct>=.9?3:pct>=.7?2:1),xp=R.right*10+(win&&pct===1?30:0)+(R.boss&&win?50:0);
   if(R.id==='test'&&win){S.tests=(S.tests||[]).concat([{d:dkey(),p:Math.round(pct*100)}]).slice(-26)}
   if(R.id==='mat'||R.id==='p-mat'){if(pct>=.85&&S.mlvl<3)S.mlvl++;else if(pct<.6&&S.mlvl>1)S.mlvl--}
-  if(win&&/^(p-)?(stav|ord|sprog|flot)$/.test(R.id)){const l=dLv();S.dlvl=pct>=.85?Math.min(3,l+1):pct<.6?Math.max(1,l-1):l}
+  let DOP=0;
+  if(win&&/^(p-)?(stav|ord|sprog|flot|hand)$/.test(R.id)&&R.total>4){const l=S.dlvl||1;S.ds=pct>=.8&&(R.hast||0)<3?Math.max(0,S.ds||0)+1:pct<.6?Math.min(0,S.ds||0)-1:0;if(S.ds>=2&&l<3){S.dlvl=l+1;S.ds=0;DOP=l+1}else if(S.ds<=-2&&l>1){S.dlvl=l-1;S.ds=0}}
   if(win&&/^(ara|fag|p-ara)$/.test(R.id)&&R.title==='Arabisk')S.ara++;
   if(!win){const t=R.title,x=R.right*10;S.xp+=x;save();RES={stars:0,xp:x,coins:0,title:t,msg:'Bossen vandt denne gang. Prøv igen!',fail:1};R=null;V.scr='res';return render()}
-  LRN={miss:R.miss||[],fix:R.fix||0,right:R.right,total:R.total,low:pct<.6&&(R.hast||0)>=2,svær:pct<.6&&(R.hast||0)<2,fm:R.fm||{},hast:R.hast||0,um:win&&pct>=.85&&(R.hast||0)<3};
+  LRN={miss:R.miss||[],fix:R.fix||0,right:R.right,total:R.total,op:R.op||{},udf:R.udfOk||0,dop:DOP,low:pct<.6&&(R.hast||0)>=2,svær:pct<.6&&(R.hast||0)<2,fm:R.fm||{},op:R.op||{},niv:R.niv||0,ros:R.ros||0,nej:R.nej||0,kort:R.kort||0,hast:R.hast||0,um:win&&pct>=.85&&(R.hast||0)<3};
   finish(R.id,stars,xp+(R.fix||0)*5,R.title,R.right+' af '+R.total+' rigtige i første forsøg',R.boss?stars:pct<.6&&(R.hast||0)>=2?0:stars);
 }
 function lrnHtml(r){const l=r.lrn;if(!l)return '';const m=l.miss.filter((x,i,a)=>a.findIndex(y=>y.q===x.q&&y.a===x.a)===i).slice(0,4),daily=!/^p-/.test(r.id);
   return (l.low&&daily&&r.id!=='boss'?`<div class="fb hint"><b>Prøv én gang til</b>Det gik lidt for hurtigt. Læs listen her, og tag missionen igen med ro. Så får du dine mønter.</div><button class="btn alt" data-a="mis" data-v="${esc(r.id)}">Tag missionen igen</button>`:l.svær?`<div class="fb ok"><b>Godt, du blev ved</b>Det var svært i dag, og du gjorde dig umage. Det, der drillede, øver vi igen en anden dag.</div>`:l.fix?`<div class="fb ok"><b>Du blev ved!</b>Du rettede ${l.fix} fejl. Det er sådan, man bliver bedre.</div>`:!l.miss.length?`<div class="fb ok"><b>Du kan det her!</b>Alt var rigtigt i første forsøg.</div>`:'')+(m.length?`<div class="card" style="text-align:left;width:100%"><h3>Det lærte du</h3>${m.map(x=>`<p style="margin-top:8px">${x.q?esc(x.q.replace(' = ?',''))+'<br>':''}${x.d&&x.d!==x.a?`<span class="muted">Du svarede: ${esc(x.d)}</span><br>`:''}<b>${esc(x.a)}</b></p>`).join('')}</div>`:'')}
 function drawRes(){
-  const r=RES;app.innerHTML=`<div class="center"><div class="qlab">${esc(r.title)}</div><h1 style="font-size:34px">${r.fail?'Øv!':r.stars===3?'Perfekt!':r.stars===2?'Godt klaret!':'Klaret!'}</h1><div class="stars">${'★'.repeat(r.stars)}<s>${'★'.repeat(3-r.stars)}</s></div><p>${esc(r.msg)}</p>${lrnHtml(r)}${fjRegler(r)}<p class="muted">+${r.xp} XP${r.coins?' og '+r.coins+' mønter':''}</p>${r.um?'<div class="fb ok"><b>Umage-bonus: 5 mønter</b>Du tog dig god tid og svarede rigtigt.</div>':''}${r.lrn&&r.lrn.hast>2?`<div class="fb hint"><b>Tag dig god tid</b>Du svarede hurtigt og forkert ${r.lrn.hast} gange. Læs opgaven en ekstra gang, før du svarer. Så får du flere stjerner.</div>`:''}${r.up?`<div class="fb ok"><b>Level op!</b>Du er nu level ${r.up} · ${rank(r.up)}</div>`:''}${gbHtml()}<button class="btn" data-a="home" ${GB&&GB.play?'disabled':''}>Videre</button></div>`;
+  const r=RES;app.innerHTML=`<div class="center"><div class="qlab">${esc(r.title)}</div><h1 style="font-size:34px">${r.fail?'Øv!':r.stars===3?'Perfekt!':r.stars===2?'Godt klaret!':'Klaret!'}</h1><div class="stars">${'★'.repeat(r.stars)}<s>${'★'.repeat(3-r.stars)}</s></div><p>${esc(r.msg)}</p>${opHtml(r)}${lrnHtml(r)}${fjRegler(r)}<p class="muted">+${r.xp} XP${r.coins?' og '+r.coins+' mønter':''}</p>${r.um?'<div class="fb ok"><b>Umage-bonus: 5 mønter</b>Du tog dig god tid og svarede rigtigt.</div>':''}${r.lrn&&r.lrn.hast>2?`<div class="fb hint"><b>Tag dig god tid</b>Du svarede hurtigt og forkert ${r.lrn.hast} gange. Læs opgaven en ekstra gang, før du svarer. Så får du flere stjerner.</div>`:''}${r.up?`<div class="fb ok"><b>Level op!</b>Du er nu level ${r.up} · ${rank(r.up)}</div>`:''}${gbHtml()}<button class="btn" data-a="home" ${GB&&GB.play?'disabled':''}>Videre</button></div>`;
 }
 
 /* ---------- LÆS OG SKRIV ---------- */
@@ -1316,7 +1337,7 @@ function gKlik(l,b){const x=G&&G.L[G.i];
   else if(l==='gvalg')gSvar(+b.dataset.i===x.r);
   else if(l==='gtal'){const t=b.dataset.i;if(t==='OK'){if(G.v)gSvar(+G.v===x.a)}else{G.v=t==='⌫'?G.v.slice(0,-1):G.v.length<5?G.v+t:G.v;const s=document.querySelector('#gl .gsv');if(s)s.textContent=G.v||'\u00a0'}}}
 /* henter selv den nyeste udgave, også når appen har ligget åben på hjemmeskærmen */
-const UDG=1798806096;let NYV=0;
+const UDG=1798806636;let NYV=0;
 function nyTjek(){if(NYV||!/^https/.test(location.protocol))return;fetch('v.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();let s='';try{s=sessionStorage.getItem('nyv')||''}catch(e){}if(/^\d+$/.test(t)&&+t>UDG&&s!==t){NYV=t;nyHent()}}).catch(()=>{})}
 function nyHent(){if(!NYV||R||V.scr||document.querySelector('#visl,#padl,#gl,#stavh')||/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||''))return;const t=NYV;NYV=0;save();fetch(location.pathname,{cache:'reload'}).then(r=>{if(!r.ok)return;try{sessionStorage.setItem('nyv',t)}catch(e){return}location.reload()}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)nyTjek()});setTimeout(nyTjek,3000);setInterval(()=>{NYV?nyHent():document.hidden||nyTjek()},60000);
@@ -1499,10 +1520,10 @@ function mission(id){
   const m=plan().find(x=>x.id===id);
   if(id==='laes'){if((S.chap||0)<STORY.length){if(S.sum&&S.sum.day===dkey()&&S.sum.ch===S.chap){V.scr='sum';return render()}if(resume('laes'))return;V.scr='story';return render()}V.scr='read';return render()}
   if(id==='skriv'){WTRY=0;if(!S.wd||S.wd.day!==dkey())S.wd={day:dkey(),p:pick(SKRIV),t:''};PROMPT=S.wd.p;save();V.scr='write';return render()}
-  if(id==='hand'){if(resume('hand'))return;PEND={t:'Diktat',s:['Tryk på Hør sætningen. Lyt godt efter.','Skriv sætningen præcis, som du hørte den.','Husk stort bogstav først, komma og punktum til sidst.'],f:()=>start('hand',fbHent(2,['copy']).concat(qDikt(5),qStav(3)),'Diktat')};V.scr='intro';return render()}
+  if(id==='hand'){if(resume('hand'))return;PEND={t:'Diktat',s:['Tryk på Hør sætningen. Lyt godt efter.','Skriv sætningen præcis, som du hørte den.','Husk stort bogstav først, komma og punktum til sidst.'],f:()=>start('hand',fbHent(2,['copy']).concat(lærer('hand',qDikt(5).concat(qStav(3)))),'Diktat')};V.scr='intro';return render()}
   if(resume(id))return;
   const mk=()=>id==='stav'?qStav(6).concat(qPar(3),qStvl(3),qOrd(3),topicDan()):id==='ara'?qAra(6):id==='ord'?qTxt().concat(qOrd(4),qMorf(2),qUdtr(1),WE()?topicDan():[]):id==='quiz'?qMix():id==='flot'?qFlot().concat(qSyn6(2),qUdtr(1)):id==='mat'?withEx(qMat(m.k,true)):id==='test'?qTest():id==='sprog'?shuf(qGap(6).concat(qMorf(2))).concat(qOrden(2),qCopy(1)):id==='fag'?qFag(m.fk,10):qBoss();
-  PEND={t:m.n,s:INTRO[id==='fag'?'quiz':id]||INTRO.quiz,f:()=>start(id,(/^(mat|ara|boss|test)$/.test(id)?[]:fbHent(3,id==='sprog'?null:['mcq'])).concat(mk()),m.n,{boss:id==='boss'})};V.scr='intro';render();
+  PEND={t:m.n,s:INTRO[id==='fag'?'quiz':id]||INTRO.quiz,f:()=>start(id,(/^(mat|ara|boss|test)$/.test(id)?[]:fbHent(3,id==='sprog'?null:['mcq'])).concat(lærer(id,mk())),m.n,{boss:id==='boss'})};V.scr='intro';render();
 }
 document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='ta'&&V.scr==='write'&&S.wd){S.wd.t=t.value;save()}
