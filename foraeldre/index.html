@@ -52,10 +52,10 @@ input,textarea{width:100%;font-size:17px;padding:11px;border:1px solid #cfd8d2;b
 <body>
 <div id="app"></div>
 <script>
-const FAGUGE=[['Mandag','Engelsk'],['Tirsdag','Natur/teknologi'],['Onsdag','Historie eller geografi'],['Torsdag','Engelsk'],['Fredag','Natur/teknologi'],['Weekend','Quiz i historie, natur og geografi']];
+const FAGUGE=[['Mandag','Engelsk'],['Tirsdag','Historie'],['Onsdag','Engelsk'],['Torsdag','Geografi'],['Fredag','Natur/teknologi'],['Weekend','Quiz i historie, natur og geografi']];
 const FAGA=[['Mandag','Engelsk'],['Tirsdag','Historie'],['Onsdag','Geografi'],['Torsdag','Engelsk'],['Fredag','Natur/teknologi'],FAGUGE[5]];
 /* Hent selv den nyeste udgave */
-const FV=1798812461;
+const FV=1798812808;
 function nyUdgave(){if(!/^https/.test(location.protocol))return;fetch('v.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();let s='';try{s=sessionStorage.getItem('fv')||''}catch(e){return}if(/^\d+$/.test(t)&&+t>FV&&s!==t){try{sessionStorage.setItem('fv',t)}catch(e){return}fetch(location.pathname,{cache:'reload'}).then(()=>location.replace(location.pathname+'?v='+t)).catch(()=>{})}}).catch(()=>{})}
 nyUdgave();document.addEventListener('visibilitychange',()=>{if(!document.hidden)nyUdgave()});
 
