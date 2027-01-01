@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Waels Arena//DA
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:waels-arena-17@mahmodhamid-lgtm.github.io
+DTSTAMP:20270101T120000Z
+DTSTART:20270101T170000
+DTEND:20270101T180000
+RRULE:FREQ=DAILY
+SUMMARY:Waels Arena: Lav dagens missioner
+DESCRIPTION:Tag dig god tid. Flere stjerner giver flere hjernespil.
+URL:https://mahmodhamid-lgtm.github.io/arena/wael/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Waels Arena: Lav dagens missioner
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+END:VCALENDAR
